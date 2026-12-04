@@ -2396,36 +2396,18 @@ html.phone .toolbar #btnJump{min-height:46px;padding:10px 16px;font-size:15px;fo
   document.addEventListener("keydown", function (ev) { if ((ev.key === "Enter" || ev.key === " ") && ev.target && ev.target.tagName === "BUTTON") { var t = lastT; lastT = 0; onDown(ev); if (!lastT) lastT = t; } }, true);
 })();
 </script>
-<script>/*QUIZ fill249: اختبار الرواة*/
+<script>/*QUIZ fill269: اختبار الرواة (صفحة مستقلة بتصميم اختبار التخريج)*/
 (function () {
-  var W = window.__NARR; if (!W || !W.N || !W.N.items || !W.N.items.length || document.getElementById("btnQuiz")) return;
-  var NARR = W.N, DATA = W.D, IMGS = W.I;
-  var BYN = {}, I, cnt = {}, G = { m: [], f: [] };
-  DATA.forEach(function (d, i) { BYN[d.n] = i; });
-  var ITEMS = NARR.items.filter(function (x) { return BYN[x[0]] != null && IMGS[x[0]]; });
-  ITEMS.forEach(function (x) { cnt[x[1]] = (cnt[x[1]] || 0) + 1; });
-  Object.keys(cnt).sort(function (a, b) { return cnt[b] - cnt[a]; }).forEach(function (nm) {
-    var it = ITEMS.filter(function (x) { return x[1] === nm; })[0]; G[it[2] === "f" ? "f" : "m"].push(nm);
-  });
-  function ind(n) { return String(n).replace(/[0-9]/g, function (d) { return "٠١٢٣٤٥٦٧٨٩"[d]; }); }
-  function lat(s) { return String(s || "").replace(/[٠-٩]/g, function (d) { return "٠١٢٣٤٥٦٧٨٩".indexOf(d); }); }
-  function snd(k) { try { window.__tarteelSnd && window.__tarteelSnd(k); } catch (e) {} }
+  if (document.getElementById("btnQuiz")) return;
   var st = document.createElement("style");
   st.textContent = [
     "#btnQuiz{display:inline-flex;align-items:center;gap:6px;padding:8px 12px;border-radius:12px;border:1px solid #5a3a1e;background:#e8d9b9;color:#5a3a1e;font:inherit;font-weight:700;cursor:pointer;white-space:nowrap;flex:0 0 auto}",
     "#qzOverlay{display:none;position:fixed;inset:0;z-index:100001;background:#f3e9d2;direction:rtl}#qzOverlay.on{display:block}",
-    "#qzPanel{position:absolute;inset:0;display:flex;flex-direction:column;padding:14px;padding-top:max(14px,calc(env(safe-area-inset-top,0px) + 10px));padding-bottom:max(14px,calc(env(safe-area-inset-bottom,0px) + 10px));overflow:auto;-webkit-overflow-scrolling:touch;box-sizing:border-box}",
-    "#qzPanel .qzHead{display:flex;align-items:center;gap:8px;margin-bottom:10px}#qzPanel .qzHead h3{margin:0;flex:1;font-size:17px;color:#5a3a1e}",
-    "#qzClose,#qzNext,#qzStart{border:0;background:#5a3a1e;color:#f3e9d2;border-radius:12px;padding:10px 16px;font:inherit;font-weight:700;cursor:pointer}",
-    "#qzRange{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:#e8d9b9;border-radius:12px;padding:10px;margin-bottom:10px;color:#5a3a1e}",
-    "#qzRange label{display:inline-flex;gap:4px;align-items:center}#qzRange input[type=number]{width:70px;border:0;border-radius:8px;padding:6px;font:inherit;background:#f3e9d2}",
-    "#qzScore{text-align:center;color:#5a3a1e;font-weight:700;margin:4px 0 8px}",
-    "#qzCard{background:#ede0c4;border-radius:14px;padding:10px;margin-bottom:10px}#qzCard .qzNum{color:#5a3a1e;font-weight:700;margin-bottom:6px}",
-    "#qzImgs .ql{position:relative;width:100%;margin:0 0 2px}#qzImgs .ql img{display:block;width:100%;height:auto}#qzImgs .qm{position:absolute;top:0;bottom:0;background:#c9b48a;border-radius:6px}",
-    "#qzQ{font-weight:700;color:#5a3a1e;margin:8px 0}#qzOpts{display:flex;flex-direction:column;gap:8px}",
-    "#qzOpts .qOpt{text-align:right;padding:12px;border:2px solid transparent;border-radius:14px;background:#ede0c4;color:inherit;font:inherit;font-size:17px;cursor:pointer}",
-    "#qzOpts .qOpt.ok{background:#2e7d32;color:#fff;border-color:#1b5e20}#qzOpts .qOpt.bad{background:#c62828;color:#fff;border-color:#8e1b1b}",
-    "#qzMsg{min-height:1.6em;text-align:center;font-weight:700;margin:8px 0}#qzMsg.ok{color:#2e7d32}#qzMsg.bad{color:#c62828}"
+    "#qzPanel{position:absolute;inset:0;display:flex;flex-direction:column;padding:0;padding-top:max(8px,calc(env(safe-area-inset-top,0px) + 6px));padding-bottom:max(8px,env(safe-area-inset-bottom,0px));box-sizing:border-box}",
+    "#qzPanel .qzHead{display:flex;align-items:center;gap:8px;padding:8px 12px;flex:0 0 auto}",
+    "#qzPanel .qzHead h3{margin:0;flex:1;font-size:17px;color:#5a3a1e}",
+    "#qzClose{border:0;background:#5a3a1e;color:#f3e9d2;border-radius:12px;padding:10px 16px;font:inherit;font-weight:700;cursor:pointer}",
+    "#qzFrame{flex:1;width:100%;border:0;background:#f6f2e7;min-height:0}"
   ].join("");
   document.head.appendChild(st);
   var btn = document.createElement("button"); btn.type = "button"; btn.id = "btnQuiz"; btn.setAttribute("aria-label", "اختبار الرواة");
@@ -2433,78 +2415,17 @@ html.phone .toolbar #btnJump{min-height:46px;padding:10px 16px;font-size:15px;fo
   var tb = document.querySelector(".toolbar"), bi = document.getElementById("btnIndex");
   if (tb) { if (bi && bi.parentNode === tb) tb.insertBefore(btn, bi.nextSibling); else tb.insertBefore(btn, tb.firstChild); }
   var ov = document.createElement("div"); ov.id = "qzOverlay";
-  ov.innerHTML = '<div id="qzPanel" role="dialog" aria-label="اختبار الرواة"><div class="qzHead"><h3>اختبار الرواة: من راوي الحديث؟</h3><button type="button" id="qzClose">✕ إغلاق</button></div>' +
-    '<div id="qzRange"><label><input type="radio" name="qzR" value="all" checked> كل الأحاديث</label><label><input type="radio" name="qzR" value="today"> أحاديث اليوم</label>' +
-    '<label><input type="radio" name="qzR" value="rng"> من <input type="number" id="qzFrom" min="1"> إلى <input type="number" id="qzTo" min="1"></label><button type="button" id="qzStart">ابدأ</button></div>' +
-    '<div id="qzScore"></div><div id="qzCard"><div class="qzNum" id="qzNum"></div><div id="qzImgs"></div></div><div id="qzQ">من راوي هذا الحديث من الصحابة؟</div><div id="qzOpts"></div><div id="qzMsg"></div>' +
-    '<div style="text-align:center"><button type="button" id="qzNext">السؤال التالي ←</button></div></div>';
+  ov.innerHTML = '<div id="qzPanel" role="dialog" aria-label="اختبار الرواة"><div class="qzHead"><h3>اختبار الرواة: من راوي الحديث؟</h3><button type="button" id="qzClose">✕ إغلاق</button></div><iframe id="qzFrame" title="اختبار الرواة" src="about:blank"></iframe></div>';
   document.body.appendChild(ov);
-  var $q = function (id) { return document.getElementById(id); };
-  var pool = [], order = [], pos = 0, score = 0, asked = 0, answered = false;
-  function shuffle(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
-  function buildPool() {
-    var r = (ov.querySelector("input[name=qzR]:checked") || {}).value || "all", P = ITEMS;
-    if (r === "today") { var B = {}; (NARR.batch || []).forEach(function (n) { B[n] = 1; }); P = ITEMS.filter(function (x) { return B[x[0]]; }); }
-    if (r === "rng") {
-      var a = parseInt(lat($q("qzFrom").value), 10) || 1, b = parseInt(lat($q("qzTo").value), 10) || 99999; if (a > b) { var t = a; a = b; b = t; }
-      P = ITEMS.filter(function (x) { return x[0] >= a && x[0] <= b; });
-    }
-    pool = P; order = shuffle(P.slice()); pos = 0; score = 0; asked = 0;
+  var loaded = false;
+  function openQz() {
+    var fr = document.getElementById("qzFrame");
+    if (!loaded) { fr.src = "narrators-quiz.html"; loaded = true; }
+    ov.classList.add("on");
   }
-  function choices(it) {
-    var same = G[it[2] === "f" ? "f" : "m"].filter(function (n) { return n !== it[1]; });
-    var top = same.slice(0, 25), out = [it[1]];
-    /* plausible: frequent narrators first; fall back to the other gender list only if needed */
-    shuffle(top).forEach(function (n) { if (out.length < 4 && out.indexOf(n) < 0) out.push(n); });
-    same.concat(G.m, G.f).forEach(function (n) { if (out.length < 4 && out.indexOf(n) < 0) out.push(n); });
-    return shuffle(out);
-  }
-  function paintImgs(it) {
-    var L = IMGS[it[0]] || [], box = $q("qzImgs"), m = it[3]; box.textContent = "";
-    var lastL = 0; for (var k = 0; k < L.length; k++) { var bb = L[k].b || []; if (bb.length && bb[0][2] <= m) lastL = k; }
-    var upto = Math.min(L.length - 1, Math.max(lastL + 2, 2));
-    for (var k2 = 0; k2 <= upto; k2++) {
-      var ln = L[k2], d = document.createElement("div"); d.className = "ql";
-      var im = document.createElement("img"); im.alt = ""; im.src = ln.src1 || ln.src; im.onerror = function () { if (this.dataset.f) return; this.dataset.f = 1; };
-      d.appendChild(im);
-      (ln.b || []).forEach(function (b) {
-        if (b[2] > m) return; /* box starts at/before the last narrator word */
-        var x0 = Math.min(b[0], b[1]), x1 = Math.max(b[0], b[1]), mk = document.createElement("div"); mk.className = "qm";
-        mk.style.left = (x0 / ln.w * 100 - 0.4) + "%"; mk.style.width = ((x1 - x0) / ln.w * 100 + 0.8) + "%"; d.appendChild(mk);
-      });
-      box.appendChild(d);
-    }
-  }
-  function ask() {
-    answered = false; $q("qzMsg").textContent = ""; $q("qzMsg").className = "";
-    if (!order.length) { $q("qzNum").textContent = "لا توجد أحاديث في هذا النطاق"; $q("qzImgs").textContent = ""; $q("qzOpts").textContent = ""; $q("qzScore").textContent = ""; return; }
-    if (pos >= order.length) { order = shuffle(pool.slice()); pos = 0; }
-    var it = order[pos++];
-    $q("qzNum").textContent = "حديث رقم " + ind(it[0]);
-    paintImgs(it);
-    var box = $q("qzOpts"); box.textContent = "";
-    choices(it).forEach(function (nm) {
-      var b = document.createElement("button"); b.type = "button"; b.className = "qOpt"; b.textContent = nm;
-      b.addEventListener("click", function () {
-        if (answered) return; answered = true; asked++;
-        var ok = nm === it[1]; if (ok) score++;
-        b.classList.add(ok ? "ok" : "bad");
-        Array.prototype.forEach.call(box.children, function (c) { if (c.textContent === it[1]) c.classList.add("ok"); });
-        $q("qzMsg").className = ok ? "ok" : "bad";
-        $q("qzMsg").textContent = ok ? "✔ إجابة صحيحة" : "✘ خطأ — الراوي: " + it[1] + " رضي الله " + (it[2] === "f" ? "عنها" : "عنه");
-        snd(ok ? "qOk" : "qBad"); paintScore();
-      });
-      box.appendChild(b);
-    });
-    paintScore();
-  }
-  function paintScore() { $q("qzScore").textContent = "النتيجة: " + ind(score) + " من " + ind(asked) + " — عدد أسئلة النطاق: " + ind(pool.length); }
-  btn.addEventListener("click", function () { ov.classList.add("on"); if (!pool.length && !asked) { buildPool(); ask(); } });
-  $q("qzClose").addEventListener("click", function () { ov.classList.remove("on"); });
-  $q("qzStart").addEventListener("click", function () { buildPool(); ask(); });
-  $q("qzNext").addEventListener("click", ask);
-  ["qzFrom", "qzTo"].forEach(function (id) { $q(id).addEventListener("focus", function () { ov.querySelector("input[value=rng]").checked = true; }); });
-  window.__qz = { items: ITEMS, G: G };
+  btn.addEventListener("click", openQz);
+  document.getElementById("qzClose").addEventListener("click", function () { ov.classList.remove("on"); });
+  window.__qz = { open: openQz };
 })();
 </script>
 
