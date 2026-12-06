@@ -2654,6 +2654,52 @@ html body .barmini i{background:var(--pri)}
   window.addEventListener("message", function (e) { if (e.data && e.data.type === "openJumal") openJm(); });
 })();
 </script>
+
+<script>/* أيقونة تسميع بالصور بجانب التسميع بالنص */
+(function () {
+  if (document.getElementById("btnSuwar")) return;
+  var st = document.createElement("style");
+  st.textContent = [
+    "#btnTasmieText,#btnSuwar,#btnSuwarSm{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:8px 12px;border-radius:12px;border:1.5px solid #1b4d3e;background:#fff;color:#1b4d3e;font:inherit;font-weight:700;cursor:pointer;white-space:nowrap;min-height:44px}",
+    "#btnTasmieText.on,#btnSuwar.on,#btnSuwarSm.on{background:#1b4d3e;color:#fff}",
+    "#smBar #btnSuwarSm{flex:0 0 auto;min-height:52px;padding:8px 14px}"
+  ].join("");
+  document.head.appendChild(st);
+  function goSuwar(){ location.href = "tasmie-suwar.html"; }
+  var textBtn = document.createElement("button");
+  textBtn.type = "button"; textBtn.id = "btnTasmieText"; textBtn.className = "on";
+  textBtn.setAttribute("aria-label", "تسميع بالنص"); textBtn.setAttribute("aria-current", "page");
+  textBtn.innerHTML = '<span aria-hidden="true">📝</span><span>تسميع بالنص</span>';
+  var imgBtn = document.createElement("button");
+  imgBtn.type = "button"; imgBtn.id = "btnSuwar";
+  imgBtn.setAttribute("aria-label", "تسميع بالصور");
+  imgBtn.innerHTML = '<span aria-hidden="true">🖼️</span><span>تسميع بالصور</span>';
+  imgBtn.addEventListener("click", goSuwar);
+  var tb = document.querySelector(".toolbar");
+  var jb = tb && tb.querySelector(".jumpbox");
+  if (tb) {
+    if (jb && jb.nextSibling) { tb.insertBefore(textBtn, jb.nextSibling); tb.insertBefore(imgBtn, textBtn.nextSibling); }
+    else if (jb) { tb.appendChild(textBtn); tb.appendChild(imgBtn); }
+    else { tb.insertBefore(textBtn, tb.firstChild); tb.insertBefore(imgBtn, textBtn.nextSibling); }
+  }
+  function placeInSmBar() {
+    var bar = document.getElementById("smBar");
+    if (!bar || bar.querySelector("#btnSuwarSm")) return;
+    var b = document.createElement("button");
+    b.type = "button"; b.id = "btnSuwarSm";
+    b.setAttribute("aria-label", "تسميع بالصور");
+    b.innerHTML = '<span aria-hidden="true">🖼️</span><span>تسميع بالصور</span>';
+    b.addEventListener("click", goSuwar);
+    var pick = document.getElementById("smPickBtn");
+    if (pick) bar.insertBefore(b, pick);
+    else bar.appendChild(b);
+  }
+  placeInSmBar();
+  var obs = new MutationObserver(placeInSmBar);
+  obs.observe(document.documentElement, { childList: true, subtree: true });
+})();
+</script>
+
 <script src="ruwat-recite.js"></script>
 </body>
 </html>
