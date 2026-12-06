@@ -62,6 +62,9 @@
     }
     return sents[0] || null;
   }
+  function hlOf(tk) { return (play.hl && (play.hl[tk] || play.hldef)) || "#F6D26E"; }
+  var memoOn = false;
+  try { memoOn = localStorage.getItem("smMemoOn") === "1"; } catch (e) {}
   function decorateMemo(sent, n) {
     if (!sent) return "";
     var rec = (window.__tarteelDATA && window.__tarteelDATA[n - 1]) ? null : null;
@@ -76,7 +79,7 @@
       if (j < 0) { out += esc(text.slice(pos)); pos = text.length; break; }
       out += esc(text.slice(pos, j));
       var cur = (w === kw && i === ix);
-      out += '<b class="' + (cur ? "smCur" : "") + '" style="color:' + c[0] + '">' + esc(w) + "</b>";
+      out += '<b class="' + (cur ? "smCur" : "") + '" style="background:' + hlOf(pl.tk) + '">' + esc(w) + "</b>";
       pos = j + w.length;
     }
     out += esc(text.slice(pos));
@@ -110,7 +113,8 @@
     if (memo) {
       var sent = memoFor(n);
       memo.innerHTML = sent ? decorateMemo(sent, n) : "";
-      memo.style.display = sent ? "block" : "none";
+      memo.style.display = (sent && memoOn) ? "block" : "none";
+      var mb = $("smMemoBtn"); if (mb) { mb.style.display = sent ? "" : "none"; mb.classList.toggle("on", memoOn); }
     }
     var pv = $("btnPrevH"), nx = $("btnNextH");
     if (pv) pv.disabled = (pl.i <= 0 && !prevSection());
@@ -225,6 +229,44 @@
     body.innerHTML = html;
   }
 
+
+  /* ===== highlighter marks on the hadith text (text-based recitation) ===== */
+  function tokensOf(text) { return text.split(/\s+/).filter(Boolean); }
+  function markKw() {
+    try {
+      var box = $("box"); if (!box || !play || !play.kw) return;
+      var D = window.__tarteelDATA, gi = window.__tarteelGetIdx; if (!D || !gi) return;
+      var rec = D[gi()]; if (!rec) return;
+      var n = rec.n, k = play.kw[n], spans = box.querySelectorAll("[data-w]");
+      for (var s = 0; s < spans.length; s++) { spans[s].removeAttribute("data-k"); spans[s].style.removeProperty("--kb"); }
+      if (!k || !spans.length) return;
+      var toks = tokensOf(rec.text), offs = [], pos = 0, joined = toks.join(" ");
+      for (var t = 0; t < toks.length; t++) { offs.push(pos); pos += toks[t].length + 1; }
+      var who = (play.who && play.who[n]) || {};
+      var cols = [
+        [k[0], (play.hl && (play.hl[k[2]] || play.hldef)) || "#F6D26E", "t"],
+        [k[1], (play.hln && (play.hln[who.col] || play.hlndef)) || "#A9E6CB", "n"]
+      ];
+      for (var c = 0; c < cols.length; c++) {
+        var kw = cols[c][0]; if (!kw) continue;
+        var a = joined.indexOf(kw); if (a < 0) continue;
+        var b = a + kw.length;
+        for (var t2 = 0; t2 < toks.length; t2++) {
+          var ts = offs[t2], te = ts + toks[t2].length;
+          if (te > a && ts < b) {
+            var sp = box.querySelector('[data-w="' + t2 + '"]');
+            if (sp) { sp.setAttribute("data-k", cols[c][2]); sp.style.setProperty("--kb", cols[c][1]); }
+          }
+        }
+      }
+    } catch (e) { console.warn("markKw", e); }
+  }
+  function watchBox() {
+    var box = $("box"); if (!box || box._kwObs) return;
+    box._kwObs = new MutationObserver(function () { markKw(); });
+    box._kwObs.observe(box, { childList: true });
+    markKw();
+  }
   function inject() {
     if ($("smBar")) return;
     var st = document.createElement("style");
@@ -235,8 +277,10 @@
       "#smPickBtn .smNowP{flex:0 0 auto;background:rgba(255,255,255,.18);border-radius:999px;padding:2px 10px;font-size:15px}",
       "#smMemo{display:none;background:#f3eee4;border-right:3px solid #7a5420;border-radius:12px;padding:8px 12px;margin:0 0 8px;font-size:15px;line-height:1.85;color:#3a332a}",
       "#smMemo .smRng{color:#8a7a5e;font-weight:700;margin-left:8px;font-size:13px}",
-      "#smMemo b{font-weight:700}",
-      "#smMemo b.smCur{background:#f3cc6a;border-radius:4px;padding:0 .12em;color:#2a2a28}",
+      "#smMemo b{font-weight:700;color:#2a2a28;padding:.1em .2em .04em;border-radius:.3em}",
+      "#smMemoBtn{flex:0 0 auto;min-height:52px;padding:8px 12px;border:1.5px solid #8b6f3e;border-radius:14px;background:#fffdf6;color:#6b5230;font:inherit;font-weight:700;font-size:14px;cursor:pointer;line-height:1.3}",
+      "#smMemoBtn.on{background:#f3cc6a;color:#2a2a28}",
+      "#smMemo b.smCur{box-shadow:0 0 0 2px #2a2a28;border-radius:.3em}",
       ".smWho{font-weight:700}",
       ".smTk{display:inline-block;border-radius:20px;padding:1px 10px;font-weight:700;font-size:14px;border:1px solid;line-height:1.6}",
       "#smOverlay{display:none;position:fixed;inset:0;z-index:100010;background:#f6f2e7;direction:rtl;overflow:auto;-webkit-overflow-scrolling:touch}",
@@ -260,7 +304,7 @@
 
     var bar = document.createElement("div");
     bar.id = "smBar";
-    bar.innerHTML = '<button type="button" id="smPickBtn" aria-label="اختر بابًا للتسميع"><span class="smNow">اختر بابًا للتسميع</span><span class="smNowP">☰</span></button>';
+    bar.innerHTML = '<button type="button" id="smPickBtn" aria-label="اختر بابًا للتسميع"><span class="smNow">اختر بابًا للتسميع</span><span class="smNowP">☰</span></button><button type="button" id="smMemoBtn" style="display:none" aria-label="جملة التذكير">جملة<br>التذكير</button>';
     var meta = document.querySelector(".meta");
     var stack = document.querySelector(".stack") || document.querySelector("main");
     if (meta && meta.parentNode) meta.parentNode.insertBefore(bar, meta);
@@ -277,9 +321,10 @@
     document.body.appendChild(ov);
 
     document.addEventListener("click", function (e) {
-      var t = e.target.closest ? (e.target.closest("#smPickBtn") || e.target.closest("[data-bab]") ||
+      var t = e.target.closest ? (e.target.closest("#smMemoBtn") || e.target.closest("#smPickBtn") || e.target.closest("[data-bab]") ||
         e.target.closest("#smPickClose") || e.target.closest("#smPickBack") || e.target.closest("[data-resume]")) : null;
       if (!t) return;
+      if (t.id === "smMemoBtn") { memoOn = !memoOn; try { localStorage.setItem("smMemoOn", memoOn ? "1" : "0"); } catch (e2) {} refreshMeta(); return; }
       if (t.id === "smPickBtn") { openPicker("bab"); return; }
       if (t.id === "smPickClose") { closePicker(); return; }
       if (t.id === "smPickBack") { openPicker("bab"); return; }
@@ -329,6 +374,7 @@
 
   function start() {
     inject();
+    watchBox();
     if (bootFromUrl()) return;
     var sv = loadSaved();
     if (sv && sv.bab && sv.tk) {
