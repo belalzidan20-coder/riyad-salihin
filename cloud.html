@@ -2309,6 +2309,10 @@ html.phone .toolbar #btnJump{min-height:46px;padding:10px 16px;font-size:15px;fo
   /* paint dock toggle for default show: إخفاء / beige */
   (function(){ var w = $("modeShow"); if (!w) return; w.textContent = "إخفاء الحديث"; w.setAttribute("aria-pressed","true"); w.classList.remove("on"); })();
   window.__tarteelSetCur = setCur;
+  window.__tarteelGo = go;
+  window.__tarteelGetIdx = function () { return idx; };
+  window.__tarteelDATA = DATA;
+  window.__tarteelIMGS = IMGS;
 
   fillJump();
   go(0);
@@ -2583,5 +2587,6 @@ html.phone .toolbar #btnJump{min-height:46px;padding:10px 16px;font-size:15px;fo
   document.getElementById("rwClose").addEventListener("click", function () { ov.classList.remove("on"); });
 })();
 </script>
+<script src="ruwat-recite.js"></script>
 </body>
 </html>
