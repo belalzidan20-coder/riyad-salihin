@@ -2618,6 +2618,18 @@ html body .barmini i{background:var(--pri)}
 })();
 </script>
 
+<script>/* أيقونة خريطة أبي هريرة */
+(function () {
+  if (document.getElementById("btnKhareeta")) return;
+  var tb = document.querySelector(".toolbar"); if (!tb) return;
+  var b = document.createElement("button");
+  b.type = "button"; b.id = "btnKhareeta"; b.setAttribute("aria-label", "خريطة أبي هريرة");
+  b.innerHTML = '<span aria-hidden="true">🗺️</span><span>خريطة أبي هريرة</span>';
+  b.addEventListener("click", function () { location.href = "khareeta-abu-huraira.html"; });
+  var jb = document.getElementById("btnJumal");
+  if (jb && jb.parentNode === tb) tb.insertBefore(b, jb.nextSibling); else tb.appendChild(b);
+})();
+</script>
 <script src="ruwat-recite.js"></script>
 </body>
 </html>
