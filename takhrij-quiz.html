@@ -48,6 +48,15 @@ mark{border-radius:5px;padding:0 4px;font-weight:700}
 .res{text-align:center}.res .sc{font-size:44px;font-weight:700;color:#1b4d3e}
 small.n{color:#888}
 .note{font-size:14px;color:#777;margin:10px 0 0;line-height:1.7}
+.tkchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.tkc{font:inherit;font-size:15px;font-weight:700;border-radius:20px;padding:4px 12px;cursor:pointer;background:#fff;border:2px solid var(--c,#1b4d3e);color:var(--c,#1b4d3e);line-height:1.5}
+.tkc small{font-weight:400;opacity:.85}
+.tkc.on{background:var(--c,#1b4d3e);color:#fff}
+.tkc.on::before{content:"✓ "}
+#pickBox{border-radius:10px;padding:2px 0}
+#pickBox.flash{animation:pkf 1.6s ease 1}
+@keyframes pkf{0%,60%{background:#fff3cf;box-shadow:0 0 0 6px #fff3cf}100%{background:transparent;box-shadow:none}}
+#selNote.warn{color:#9a2a1a;font-weight:700}
 </style></head><body><div class="wrap">
 <header class="top"><a class="back" id="back" href="index.html">العودة إلى التطبيق</a><h1>اختبار التخريج</h1><p id="sub">رياض الصالحين</p></header>
 
@@ -57,6 +66,9 @@ small.n{color:#888}
  <div class="row">من <input id="from" type="number" min="1" value="1"> إلى <input id="to" type="number" min="1" value="100"></div>
  <label>أو اختر مئة من المتاح</label>
  <div class="row"><select id="block"></select></div>
+ <div id="pickBox"><label>اختر التخريجات <small class="n">(اختياري — اختر تخريجين أو أكثر)</small></label>
+ <div class="tkchips" id="tkChips"></div>
+ <p class="note" id="selNote" style="margin-top:6px"></p></div>
  <label>طريقة العرض</label>
  <div class="seg" id="mode"><button data-v="text" class="on">نص الحديث</button><button data-v="num">الرقم فقط (عكسي)</button></div>
  <label>الترتيب</label>
@@ -92,7 +104,7 @@ const AR=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
 const esc=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
 const fmt=s=>esc(s).replace(/«([^»]*)»/g,'<span class="q">«$1»</span>');
 const $=id=>document.getElementById(id);
-let mode='text',order='shuf',list=[],i=0,ok=0,ans=0,wrong=[],cap=100,GR=DATA.groups;
+let mode='text',order='shuf',list=[],i=0,ok=0,ans=0,wrong=[],cap=100,GR=DATA.groups,curGR=null,sel=new Set();
 const LS='takhrijWrong';
 function qatarISO(d){
   return new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Qatar',year:'numeric',month:'2-digit',day:'2-digit'}).format(d||new Date());
@@ -134,8 +146,40 @@ function fillUI(){
     o.textContent=AR(a)+'–'+AR(b); sel.appendChild(o);
   }
   GR=groupsInRange(1,cap);
-  $('legend').innerHTML=GR.map(g=>`<span class="chip" style="background:${g[2]}">${g[1]}</span>`).join('');
+  $('legend').classList.add('hidden');
+  renderChips();
+  if(location.hash==='#pick')focusPick();
 }
+function rangeNow(){
+  let a=parseInt($('from').value)||1,b=parseInt($('to').value)||cap;
+  if(a<1)a=1;if(b<1)b=1;if(a>cap)a=cap;if(b>cap)b=cap;if(a>b){const t=a;a=b;b=t}
+  return [a,b];
+}
+function filterActive(){return sel.size>=2&&sel.size<GR.length}
+function renderChips(){
+  const [a,b]=rangeNow(),cnt={};let tot=0;
+  DATA.q.forEach(q=>{if(q.n>=a&&q.n<=b){cnt[q.k]=(cnt[q.k]||0)+1;tot++}});
+  [...sel].forEach(k=>{if(!cnt[k])sel.delete(k)});
+  const gs=GR.filter(g=>cnt[g[0]]);
+  let h=`<button type="button" class="tkc${sel.size?'':' on'}" data-k="" style="--c:#1b4d3e">الكل <small>(${AR(tot)})</small></button>`;
+  h+=gs.map(g=>`<button type="button" class="tkc${sel.has(g[0])?' on':''}" data-k="${g[0]}" style="--c:${g[2]}">${g[1]} <small>(${AR(cnt[g[0]])})</small></button>`).join('');
+  $('tkChips').innerHTML=h;
+  $('tkChips').querySelectorAll('button').forEach(bt=>bt.onclick=()=>{
+    const k=bt.dataset.k;
+    if(!k)sel.clear();else if(sel.has(k))sel.delete(k);else sel.add(k);
+    renderChips()});
+  const n=$('selNote');n.classList.remove('warn');
+  if(!sel.size)n.textContent='بدون اختيار: كل التخريجات (الوضع المعتاد).';
+  else if(sel.size===1){n.textContent='اختر تخريجًا آخر على الأقل (تخريجان فأكثر)، أو اضغط «الكل».';n.classList.add('warn')}
+  else if(!filterActive())n.textContent='اخترت كل التخريجات: الوضع المعتاد.';
+  else{const m=[...sel].reduce((s,k)=>s+(cnt[k]||0),0);
+    n.textContent=`الأسئلة من ${AR(m)} حديثًا في هذا النطاق، وخيارات الإجابة ${AR(sel.size)} فقط: `+[...sel].map(k=>G[k].label).join(' / ')}
+}
+function focusPick(){
+  const e=$('pickBox');if(!e)return;e.scrollIntoView({behavior:'smooth',block:'center'});
+  e.classList.remove('flash');void e.offsetWidth;e.classList.add('flash')}
+window.addEventListener('message',e=>{if(e.data==='tk-pick'&&!$('setup').classList.contains('hidden'))focusPick()});
+window.addEventListener('hashchange',()=>{if(location.hash==='#pick'&&!$('setup').classList.contains('hidden'))focusPick()});
 function clampRange(){
   let a=+$('from').value||1,b=+$('to').value||cap;
   if(a<1)a=1; if(b<1)b=1; if(a>cap)a=cap; if(b>cap)b=cap; if(a>b)[a,b]=[b,a];
@@ -152,13 +196,17 @@ document.querySelectorAll('.seg').forEach(seg=>seg.onclick=e=>{const b=e.target.
  seg.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));if(seg.id=='mode')mode=b.dataset.v;else order=b.dataset.v});
 $('block').onchange=()=>{
   const v=$('block').value;
-  if(v==='all'){$('from').value=1;$('to').value=cap;return;}
-  const [a,b]=v.split('-').map(Number);$('from').value=a;$('to').value=b;
+  if(v==='all'){$('from').value=1;$('to').value=cap;renderChips();return;}
+  const [a,b]=v.split('-').map(Number);$('from').value=a;$('to').value=b;renderChips();
 };
+$('from').addEventListener('input',renderChips);$('to').addEventListener('input',renderChips);
 function shuffle(a){for(let k=a.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[a[k],a[j]]=[a[j],a[k]]}return a}
 function begin(nums){
  nums=nums.filter(n=>n>=1&&n<=cap);
- list=DATA.q.filter(q=>nums.includes(q.n));if(!list.length){alert('لا توجد أحاديث في هذا النطاق');return}
+ if(sel.size===1){alert('اختر تخريجين على الأقل، أو اضغط «الكل» للوضع المعتاد');return}
+  const fa=filterActive();
+  list=DATA.q.filter(q=>nums.includes(q.n)&&(!fa||sel.has(q.k)));if(!list.length){alert(fa?'لا توجد أحاديث بهذه التخريجات في هذا النطاق':'لا توجد أحاديث في هذا النطاق');return}
+  curGR=fa?GR.filter(g=>sel.has(g[0])):GR;
  if(order=='shuf')shuffle(list);i=0;ok=0;ans=0;wrong=[];
  $('setup').classList.add('hidden');$('result').classList.add('hidden');$('quiz').classList.remove('hidden');show()}
 $('start').onclick=()=>{const [a,b]=clampRange();
@@ -175,8 +223,8 @@ function show(){
  if(mode=='num')c.innerHTML=`<div class="rev"><div class="num">${AR(q.n)}</div><p>ما تخريج الحديث رقم ${AR(q.n)}؟</p></div>`;
  else c.innerHTML=`<div class="hd"><div class="num">${AR(q.n)}</div><div><div class="tt">${esc(q.title)}</div><div class="who">الراوي: ${esc(q.who)}</div></div></div>
  <div class="txt">${fmt(q.pre)}<span class="hide">؟ التخريج</span>${rest(q,null)}</div>`;
- const gs=GR;
- $('opts').innerHTML=gs.map((g,k)=>`<button data-k="${g[0]}" class="${g[1].length>18?'wide':''}" style="background:${g[2]}">${g[1]}</button>`).join('');
+const gs=curGR||GR;
+ $('opts').innerHTML=gs.map((g,k)=>`<button data-k="${g[0]}" class="${(g[1].length>18||(gs.length<GR.length&&gs.length%2&&k===gs.length-1))?'wide':''}" style="background:${g[2]}">${g[1]}</button>`).join('');
  $('opts').querySelectorAll('button').forEach(b=>b.onclick=()=>pick(b.dataset.k));
  window.scrollTo({top:0,behavior:'smooth'})}
 function pick(k){
