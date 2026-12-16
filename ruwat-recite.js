@@ -94,14 +94,14 @@
     var seq = (play.seq && play.seq[n]) || "";
     var c = tkc(pl.tk);
     var ch = $("ch"), title = $("title"), who = $("who");
-    if (ch) ch.textContent = (b ? b.t : "") + " · " + pl.tk;
-    if (title) title.textContent = "الحديث " + arn(seq) + "  (رقمه في الأصل: " + arn(n) + ")";
-    if (who) {
-      who.innerHTML = '<span class="smWho" style="color:' + (w.col || "#1b4d3e") + '">' +
-        esc(w.label || w.name || "") + "</span> " +
-        '<span class="smTk" style="color:' + c[0] + ";background:" + c[1] + ";border-color:" + c[0] + '">' +
-        esc(pl.tk) + "</span>";
+    if (ch) {
+      var cnt = "";
+      var sb = secOf(b, pl.tk); if (sb) cnt = ' <span class="smCnt">(' + arn(sb.hs.length) + ' حديثًا)</span>';
+      var dash = (play.tkg && play.tkg.indexOf(pl.tk) >= 0) ? ";border-style:dashed" : "";
+      ch.innerHTML = '<span class="smBabT">' + esc(b ? b.t : "") + '</span><span class="smTk" style="color:' + c[0] + ";background:" + c[1] + ";border-color:" + c[0] + dash + '">' + esc(pl.tk) + "</span>" + cnt;
     }
+    if (title) title.textContent = "";
+    if (who) who.innerHTML = "";
     var prog = $("smProg");
     if (prog) prog.textContent = arn(pl.i + 1) + "/" + arn(pl.hs.length);
     var pickBtn = $("smPickBtn");
@@ -230,42 +230,83 @@
   }
 
 
-  /* ===== highlighter marks on the hadith text (text-based recitation) ===== */
-  function tokensOf(text) { return text.split(/\s+/).filter(Boolean); }
-  function markKw() {
+  /* ===== book shape (2026-12-16): the text recitation shows each hadith as printed in the latest narrator book =====
+     Same words (display-only typography of parenthetical dashes as in the book), number badge in the takhrij colour at the start,
+     narrator name (dark) only in the merged chapter, «رقمه في الأصل…» at the end, appendix notes under their host,
+     paragraph breaks of long hadiths at the same places as the book. Word spans keep their data-w indices, so matching is unchanged. */
+  function typoTok(w) {
+    w = w.replace(/^-(?=[^\s\d-])/, "–\u2060");
+    w = w.replace(/([^\s\d-])-(?=$|[،,.:؛؟!»)\]])/, "$1\u2060–");
+    return w;
+  }
+  function typoText(t) {
+    return t.split(/(\s+)/).map(function (x) { return /^\s+$/.test(x) ? x : typoTok(x); }).join("");
+  }
+  function locate(n) {
+    for (var i = 0; i < play.babs.length; i++) {
+      var b = play.babs[i];
+      for (var j = 0; j < b.s.length; j++) if (b.s[j].hs.indexOf(n) >= 0) return { bab: b, tk: b.s[j].t };
+    }
+    return null;
+  }
+  var shaping = false;
+  function shapeBook() {
+    if (shaping) return;
     try {
-      var box = $("box"); if (!box || !play || !play.kw) return;
+      var box = $("box"); if (!box || !play || !play.bk) return;
       var D = window.__tarteelDATA, gi = window.__tarteelGetIdx; if (!D || !gi) return;
       var rec = D[gi()]; if (!rec) return;
-      var n = rec.n, k = play.kw[n], spans = box.querySelectorAll("[data-w]");
-      for (var s = 0; s < spans.length; s++) { spans[s].removeAttribute("data-k"); spans[s].style.removeProperty("--kb"); }
-      if (!k || !spans.length) return;
-      var toks = tokensOf(rec.text), offs = [], pos = 0, joined = toks.join(" ");
-      for (var t = 0; t < toks.length; t++) { offs.push(pos); pos += toks[t].length + 1; }
-      var who = (play.who && play.who[n]) || {};
-      var cols = [
-        [k[0], (play.hl && (play.hl[k[2]] || play.hldef)) || "#F6D26E", "t"],
-        [k[1], (play.hln && (play.hln[who.col] || play.hlndef)) || "#A9E6CB", "n"]
-      ];
-      for (var c = 0; c < cols.length; c++) {
-        var kw = cols[c][0]; if (!kw) continue;
-        var a = joined.indexOf(kw); if (a < 0) continue;
-        var b = a + kw.length;
-        for (var t2 = 0; t2 < toks.length; t2++) {
-          var ts = offs[t2], te = ts + toks[t2].length;
-          if (te > a && ts < b) {
-            var sp = box.querySelector('[data-w="' + t2 + '"]');
-            if (sp) { sp.setAttribute("data-k", cols[c][2]); sp.style.setProperty("--kb", cols[c][1]); }
-          }
+      var n = rec.n, info = play.bk[n];
+      var spans = box.querySelectorAll("span.w[data-w]");
+      if (!info || !spans.length || box.querySelector(".ln")) { document.documentElement.classList.remove("smBook"); return; }
+      if (box.querySelector(".smHN")) return; /* already shaped: our own insertions must not re-trigger shaping */
+      shaping = true;
+      document.documentElement.classList.add("smBook");
+      var loc = locate(n) || (pl ? { bab: babOf(pl.bab), tk: pl.tk } : null);
+      var tk = loc ? loc.tk : "";
+      for (var s = 0; s < spans.length; s++) {
+        var w = spans[s].textContent, tw = typoTok(w);
+        if (tw !== w) spans[s].textContent = tw;
+      }
+      var brk = (play.paras && play.paras[n]) || [];
+      for (var k = 0; k < brk.length; k++) {
+        var at = box.querySelector('span.w[data-w="' + brk[k] + '"]');
+        if (at) { var pb = document.createElement("span"); pb.className = "smPB"; pb.setAttribute("aria-hidden", "true"); at.parentNode.insertBefore(pb, at); }
+      }
+      var seq = (play.seq && play.seq[n]) || "";
+      var nc = (play.tkn && play.tkn[tk]) || "#34312d";
+      var head = document.createElement("span");
+      head.className = "smHN"; head.style.background = nc; head.textContent = arn(seq);
+      box.insertBefore(head, box.firstChild);
+      var who = play.showwho && play.showwho[n];
+      if (who) {
+        var nw = document.createElement("span"); nw.className = "smNW"; nw.textContent = who;
+        head.parentNode.insertBefore(nw, head.nextSibling);
+      }
+      var last = spans[spans.length - 1];
+      var oe = document.createElement("span"); oe.className = "smOE";
+      var og = document.createElement("span"); og.className = "smOrig"; og.textContent = info.o;
+      last.parentNode.insertBefore(oe, last.nextSibling);
+      oe.parentNode.insertBefore(og, oe.nextSibling);
+      if (info.a && info.a.length) {
+        for (var q = 0; q < info.a.length; q++) {
+          var ap = document.createElement("div"); ap.className = "smApx";
+          ap.appendChild(document.createTextNode(typoText(info.a[q][0]) + " "));
+          var ao = document.createElement("span"); ao.className = "smOrig"; ao.textContent = info.a[q][1];
+          ap.appendChild(ao);
+          box.appendChild(ap);
         }
       }
-    } catch (e) { console.warn("markKw", e); }
+      var r1 = oe.getBoundingClientRect(), r2 = og.getClientRects()[0];
+      if (r2 && r2.top > r1.top + 4) og.classList.add("ob");
+    } catch (e) { console.warn("shapeBook", e); }
+    shaping = false;
   }
   function watchBox() {
     var box = $("box"); if (!box || box._kwObs) return;
-    box._kwObs = new MutationObserver(function () { markKw(); });
+    box._kwObs = new MutationObserver(function () { shapeBook(); });
     box._kwObs.observe(box, { childList: true });
-    markKw();
+    shapeBook();
   }
   function inject() {
     if ($("smBar")) return;
@@ -297,6 +338,23 @@
       ".smSec{display:flex;flex-wrap:wrap;align-items:center;gap:8px;width:100%;min-height:56px;margin:0 0 8px;padding:12px;border:1px solid #e8dfc8;border-radius:14px;background:#fffdf8;font:inherit;cursor:pointer;text-align:right}",
       ".smSec .smSc{color:#888;font-size:14px}",
       ".smSec .smPrev{flex-basis:100%;font-size:13px;color:#7a6a55;line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-align:right}",
+      "html.smBook body .sheet{background:#fff!important;border:0!important;box-shadow:none!important;border-radius:0!important;padding:4px 10px 8px!important}",
+      "html.smBook body #box{font-family:Amiri,serif;font-size:25px;line-height:1.8;color:#2a2a28;text-align:justify;text-align-last:right;text-justify:inter-word;padding:0}",
+      "html.smBook body #box .w{margin-left:0;padding:0 .02em;border-radius:.25em}",
+      "html.smBook body #box .hide{background:#ece7da}",
+      ".smHN{display:inline-block;background:#34312d;color:#fff;font-weight:700;border-radius:6px;padding:0 7px;font-size:.78em;line-height:1.45;margin-left:.35em;vertical-align:.08em}",
+      ".smNW{font-weight:700;font-size:.86em;margin-left:.5em;color:#34312d;white-space:nowrap}",
+      ".smPB{display:block;height:0;margin-top:.35em}",
+      ".smOE{display:inline}",
+      ".smOrig{font-size:.72em;color:#7a766f;font-weight:400;white-space:nowrap;margin-right:.3em}",
+      ".smOrig.ob{display:block;text-align:left;line-height:1.5;margin-top:-.15em}",
+      ".smApx{display:block;font-size:.86em;line-height:1.7;color:#3f3c38;margin-top:.45em;padding:.3em .6em 0 0;border-top:1px dashed #d8d4ce;border-right:2px solid #d8d4ce;text-align:justify;text-align-last:right}",
+      "html.smBook body .meta{padding:4px 10px 2px!important}",
+      "html.smBook body #title,html.smBook body .who{display:none!important}",
+      "html.smBook body #ch{display:flex;flex-wrap:wrap;align-items:center;gap:6px;background:transparent!important;padding:0!important;border-radius:0!important}",
+      "html.smBook body #ch .smBabT{flex:1 1 100%;text-align:center;font-family:Amiri,serif;font-weight:700;font-size:19px;color:#34312d;background:#efedea;border-top:2.5px solid #34312d;border-bottom:2.5px solid #34312d;border-radius:6px;padding:3px 8px;line-height:1.5}",
+      "html.smBook body #ch .smTk{display:inline-block;border-radius:10px;padding:0 12px;font-weight:700;font-size:16px;border:1px solid;line-height:1.6;font-family:Amiri,serif}",
+      "html.smBook body #ch .smCnt{color:#888;font-size:14px}",
       "html.phone #micRow>#btnPrevH,html.phone #micRow>#btnNextH{min-width:96px;min-height:68px;font-size:18px}",
       "#micRow>#btnPrevH:disabled,#micRow>#btnNextH:disabled{opacity:.4}"
     ].join("");
