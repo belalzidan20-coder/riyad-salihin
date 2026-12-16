@@ -54,6 +54,7 @@
     for (var k = 0; k < b.s.length; k++) if (b.s[k].t === tk) return b.s[k];
     return null;
   }
+  function openingFor(n) { return (play && play.openings && play.openings[n]) || ""; }
   function memoFor(n) {
     if (!pl) return null;
     var sents = play.memos[pl.bab + "|" + pl.tk] || [];
@@ -111,8 +112,8 @@
     }
     var memo = $("smMemo");
     if (memo) {
-      var sent = memoFor(n);
-      memo.innerHTML = sent ? decorateMemo(sent, n) : "";
+      var sent = openingFor(n);
+      memo.innerHTML = sent ? '<span class="smRng">' + arn((play.seq && play.seq[n]) || "") + '</span> ' + esc(sent) : "";
       memo.style.display = (sent && memoOn) ? "block" : "none";
       var mb = $("smMemoBtn"); if (mb) { mb.style.display = sent ? "" : "none"; mb.classList.toggle("on", memoOn); }
     }
@@ -219,8 +220,7 @@
       esc(b.t) + "</h3></div>";
     for (var i = 0; i < b.s.length; i++) {
       var s = b.s[i], c = tkc(s.t);
-      var sents = play.memos[b.i + "|" + s.t] || [];
-      var prev = sents.length ? sents[0].text : "";
+      var prev = (s.hs && s.hs.length) ? openingFor(s.hs[0]) : "";
       html += '<button type="button" class="smSec" data-bab="' + b.i + '" data-sec="' + esc(s.t) +
         '"><span class="smTk" style="color:' + c[0] + ";background:" + c[1] + ";border-color:" + c[0] + '">' +
         esc(s.t) + '</span><span class="smSc">(' + arn(s.hs.length) + ')</span>' +
@@ -362,7 +362,7 @@
 
     var bar = document.createElement("div");
     bar.id = "smBar";
-    bar.innerHTML = '<button type="button" id="smPickBtn" aria-label="اختر بابًا للتسميع"><span class="smNow">اختر بابًا للتسميع</span><span class="smNowP">☰</span></button><button type="button" id="smMemoBtn" style="display:none" aria-label="جملة التذكير">جملة<br>التذكير</button>';
+    bar.innerHTML = '<button type="button" id="smPickBtn" aria-label="اختر بابًا للتسميع"><span class="smNow">اختر بابًا للتسميع</span><span class="smNowP">☰</span></button><button type="button" id="smMemoBtn" style="display:none" aria-label="بداية الحديث">بداية<br>الحديث</button>';
     var meta = document.querySelector(".meta");
     var stack = document.querySelector(".stack") || document.querySelector("main");
     if (meta && meta.parentNode) meta.parentNode.insertBefore(bar, meta);

@@ -2551,19 +2551,19 @@ html body aside{background:#f1ead8;border-left:1px solid var(--line)}
 html body .hitem.active{background:#dfeae3}
 html body .barmini i{background:var(--pri)}
 </style>
-<script>/* جمل التذكير: زر وصفحة مستقلة */
+<script>/* بدايات الأحاديث: زر وصفحة مستقلة */
 (function () {
   if (document.getElementById("btnJumal")) return;
   var st = document.createElement("style");
   st.textContent = "#jmOverlay{display:none;position:fixed;inset:0;z-index:100003;background:#f6f2e7;direction:rtl}#jmOverlay.on{display:block}#jmPanel{position:absolute;inset:0;display:flex;flex-direction:column;padding-top:max(8px,calc(env(safe-area-inset-top,0px) + 6px));padding-bottom:max(8px,env(safe-area-inset-bottom,0px));box-sizing:border-box}#jmPanel .jmHead{display:flex;align-items:center;gap:8px;padding:8px 12px}#jmPanel .jmHead h3{margin:0;flex:1;font-size:17px;color:#1b4d3e}#jmClose{border:0;background:#1b4d3e;color:#fff;border-radius:12px;padding:10px 16px;font:inherit;font-weight:700;cursor:pointer}#jmFrame{flex:1;width:100%;border:0;background:#f6f2e7;min-height:0}";
   document.head.appendChild(st);
   var btn = document.createElement("button");
-  btn.type = "button"; btn.id = "btnJumal"; btn.setAttribute("aria-label", "جمل التذكير");
-  btn.innerHTML = '<span aria-hidden="true">💡</span><span>جمل التذكير</span>';
+  btn.type = "button"; btn.id = "btnJumal"; btn.setAttribute("aria-label", "بدايات الأحاديث");
+  btn.innerHTML = '<span aria-hidden="true">💡</span><span>بدايات الأحاديث</span>';
   var tb = document.querySelector(".toolbar"), br = document.getElementById("btnRuwat");
   if (tb) { if (br && br.parentNode === tb) tb.insertBefore(btn, br.nextSibling); else tb.appendChild(btn); }
   var ov = document.createElement("div"); ov.id = "jmOverlay";
-  ov.innerHTML = '<div id="jmPanel" role="dialog" aria-label="جمل التذكير"><div class="jmHead"><h3>جمل التذكير</h3><button type="button" id="jmClose">✕ إغلاق</button></div><iframe id="jmFrame" title="جمل التذكير" src="about:blank"></iframe></div>';
+  ov.innerHTML = '<div id="jmPanel" role="dialog" aria-label="بدايات الأحاديث"><div class="jmHead"><h3>بدايات الأحاديث</h3><button type="button" id="jmClose">✕ إغلاق</button></div><iframe id="jmFrame" title="بدايات الأحاديث" src="about:blank"></iframe></div>';
   document.body.appendChild(ov);
   var loaded = false;
   function openJm() { var fr = document.getElementById("jmFrame"); if (!loaded) { fr.src = "jumal.html"; loaded = true; } ov.classList.add("on"); }
