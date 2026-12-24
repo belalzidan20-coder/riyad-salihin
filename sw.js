@@ -1,5 +1,5 @@
-const V='tarteel-fill293-ruwat';
-const FILES=["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "icon-1024.png", "apple-touch-icon.png", "aliases.json", "takhrij-quiz.html", "narrators-quiz.html", "ruwat.html", "jumal.html", "ruwat-play.json", "ruwat-recite.js", "khareeta-abu-huraira.html"];
+const V='tarteel-fill294-ruwat';
+const FILES=["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "icon-1024.png", "apple-touch-icon.png", "aliases.json", "takhrij-quiz.html", "narrators-quiz.html", "ruwat.html", "jumal.html", "ruwat-play.json", "ruwat-recite.js", "khareeta-abu-huraira.html", "khareeta.html"];
 const IMGS=[];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()))});
 async function fillLater(){const c=await caches.open(V);for(const f of IMGS){if(!(await c.match(f))){try{await c.add(f)}catch(e){}await new Promise(r=>setTimeout(r,30))}}}

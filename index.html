@@ -2606,9 +2606,9 @@ html body .barmini i{background:var(--pri)}
   if (document.getElementById("btnKhareeta")) return;
   var tb = document.querySelector(".toolbar"); if (!tb) return;
   var b = document.createElement("button");
-  b.type = "button"; b.id = "btnKhareeta"; b.setAttribute("aria-label", "خريطة أبي هريرة");
-  b.innerHTML = '<span aria-hidden="true">🗺️</span><span>خريطة أبي هريرة</span>';
-  b.addEventListener("click", function () { location.href = "khareeta-abu-huraira.html"; });
+  b.type = "button"; b.id = "btnKhareeta"; b.setAttribute("aria-label", "خريطة العناقيد بأول كلمة لكل الرواة");
+  b.innerHTML = '<span aria-hidden="true">🗺️</span><span>خريطة العناقيد</span>';
+  b.addEventListener("click", function () { location.href = "khareeta.html"; });
   var jb = document.getElementById("btnJumal");
   if (jb && jb.parentNode === tb) tb.insertBefore(b, jb.nextSibling); else tb.appendChild(b);
 })();
