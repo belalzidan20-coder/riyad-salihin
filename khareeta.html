@@ -167,7 +167,7 @@ body.pr .sh .ch,body.pr .ch2 .dn{display:none}
  <section id="ov"></section>
  <div id="tree"><div id="load">جارٍ تحميل الخريطة…</div></div>
 </main>
-<footer>المطالع والتشكيل من نص الكتاب. الرقم الكبير هو رقم الحديث في الكتاب حسب الرواة، والرقم بين القوسين رقمه الأصلي.</footer>
+<footer>المطالع والتشكيل من نص الكتاب. الترتيب كترتيب الكتاب: أقسام التخريج كما في الكتاب، ثم العناقيد بأول كلمة، والأحاديث داخل كل عنقود من الأقصر إلى الأطول. الرقم الكبير هو تسلسل الحديث داخل عنقوده (يبدأ من ١ في كل عنقود)، والرقم بين القوسين رقمه الأصلي.</footer>
 <div id="fc"><div class="card">
  <div class="meta" id="fcm"></div>
  <div class="q" id="fcq"></div>
@@ -201,7 +201,7 @@ function drawOv(){
   const ico=Array.from(n.s.i).filter(ch=>ch!=='\uFE0F'&&ch!=='\u200D').length,pw=ico*17+12,dd=n.r+13+(pw/2)*Math.abs(Math.cos(n.a))*0.9,bx=n.x+dd*Math.cos(n.a),by=n.y+dd*Math.sin(n.a);g+=`<rect x="${(bx-pw/2).toFixed(1)}" y="${(by-13).toFixed(1)}" width="${pw}" height="26" rx="13" fill="#fff" stroke="${n.s.c}" stroke-width="2.5"/><text x="${bx.toFixed(1)}" y="${(by+6).toFixed(1)}" text-anchor="middle" font-size="16" class="tki">${n.s.i}</text>`;
   parts.forEach((p,j)=>{g+=`<text x="${n.x.toFixed(1)}" y="${(n.y-4-(parts.length-1)*fs*0.55+j*fs*1.1).toFixed(1)}" text-anchor="middle" fill="#fff" font-size="${fs}" font-weight="700" font-family="AmiriR">${j?'و'+p:p}</text>`});
   g+=`<text x="${n.x.toFixed(1)}" y="${(n.y+fs*0.6+6+(parts.length-1)*fs*0.55).toFixed(1)}" text-anchor="middle" fill="${n.s.hl}" font-size="${fs}" font-weight="700" font-family="AmiriR">${AR(n.s.n)}</text></g>`});
- const leg=[...new Map(D.flatMap(s=>s.cl).map(c=>[c.id,c])).values()].map(c=>c.e+' '+c.name).join(' · ');
+ const CLORD=['allah','man','idha','la','inna','ma','num','nida','amr','qasam','tafdil','story','fil','ism'];const leg=[...new Map(D.flatMap(s=>s.cl).map(c=>[c.id,c])).values()].sort((a,b)=>CLORD.indexOf(a.id)-CLORD.indexOf(b.id)).map(c=>c.e+' '+c.name).join(' · ');
  document.getElementById('ov').innerHTML=`<svg viewBox="-30 -30 ${W+60} ${H+60}" role="img" aria-label="خريطة التخريجات">${g}</svg><div class="lg">اضغط على تخريج للانتقال إليه. العناقيد بأول كلمة:<br>${leg}</div>`;
  document.querySelectorAll('.sn').forEach(e=>e.addEventListener('click',()=>{const s=document.getElementById('s'+e.dataset.i);s.classList.remove('cl0');s.scrollIntoView({behavior:'smooth'})}));
 }
@@ -223,7 +223,7 @@ D.forEach((s,i)=>{
  s.cl.forEach((c,j)=>{
   html+=`<div class="cl" id="s${i}c${j}"><div class="ch2"><span class="em">${c.e}</span><span class="nm"><b>${c.name}</b><i>${c.hook}</i></span><span class="dn" data-dn></span><span class="cnt">${AR(c.L.length)}</span></div><div class="lv">`;
   c.L.forEach(h=>{ALL.push({h,s,c});
-   html+=`<div class="lf${done[h.n]?' dn':''}" data-n="${h.n}"><div class="row"><span class="no">${AR(h.q)}</span><span class="o">${h.o}${h.m===0?'':'…'}</span><span class="hid">${c.e} • • • اضغط</span><span class="og">(${AR(h.n)})</span><button class="ok" aria-label="حفظته">✓</button></div>${h.w?`<div class="wh">الراوي: ${h.w}</div>`:''}${h.mn?`<div class="mn"><span class="bi">💡</span>${h.mn}</div>`:''}${cfH(h,true)}<div class="rest"><span class="pre">${h.p}</span><b>${h.o}</b> ${h.r}<br><span class="tk" style="background:${s.c}">${s.t}</span></div></div>`});
+   html+=`<div class="lf${done[h.n]?' dn':''}" data-n="${h.n}"><div class="row"><span class="no">${AR(h.k)}</span><span class="o">${h.o}${h.m===0?'':'…'}</span><span class="hid">${c.e} • • • اضغط</span><span class="og">(${AR(h.n)})</span><button class="ok" aria-label="حفظته">✓</button></div>${h.w?`<div class="wh">الراوي: ${h.w}</div>`:''}${h.mn?`<div class="mn"><span class="bi">💡</span>${h.mn}</div>`:''}${cfH(h,true)}<div class="rest"><span class="pre">${h.p}</span><b>${h.o}</b> ${h.r}<br><span class="tk" style="background:${s.c}">${s.t}</span></div></div>`});
   html+=`</div></div>`});
  html+=`</div></div></section>`;
 });
@@ -267,7 +267,7 @@ const fc=document.getElementById('fc');let cur=null;
 function nextCard(){cur=ALL[Math.floor(Math.random()*ALL.length)];fc.classList.remove('rv');
  document.getElementById('fcm').textContent='أكمل الحديث، واذكر تخريجه ورقمه';
  document.getElementById('fcq').innerHTML=cur.h.o+(cur.h.m===0?'':'…');
- document.getElementById('fca').innerHTML=`<span class="tkb" style="background:${cur.s.c}">${cur.s.i} ${cur.s.t}</span> &nbsp; ${cur.c.e} ${cur.c.name} &nbsp; <b>رقم ${AR(cur.h.q)}</b> (${AR(cur.h.n)})${cur.h.w?`<span class="wh">الراوي: ${cur.h.w}</span>`:''}<br><span style="color:#7b7466;font-size:16px">${cur.h.p}</span><b>${cur.h.o}</b> ${cur.h.r}${cur.h.mn?`<span class="mn">💡 ${cur.h.mn}</span>`:''}${cfH(cur.h,false)}`;}
+ document.getElementById('fca').innerHTML=`<span class="tkb" style="background:${cur.s.c}">${cur.s.i} ${cur.s.t}</span> &nbsp; ${cur.c.e} ${cur.c.name} &nbsp; <b>رقم ${AR(cur.h.k)}</b> (${AR(cur.h.n)})${cur.h.w?`<span class="wh">الراوي: ${cur.h.w}</span>`:''}<br><span style="color:#7b7466;font-size:16px">${cur.h.p}</span><b>${cur.h.o}</b> ${cur.h.r}${cur.h.mn?`<span class="mn">💡 ${cur.h.mn}</span>`:''}${cfH(cur.h,false)}`;}
 document.getElementById('bCard').onclick=()=>{nextCard();fc.classList.add('on')};
 document.getElementById('fcR').onclick=()=>fc.classList.add('rv');
 document.getElementById('fcN').onclick=nextCard;
