@@ -62,8 +62,8 @@ main{padding:10px 10px 0;max-width:760px;margin:0 auto}
 .lf .o{flex:1;font-size:20px;line-height:1.95}
 .lf .og{flex:0 0 auto;font-size:13px;color:#8a7f6c;margin-top:7px}
 .lf .h{color:var(--g);font-weight:700}
-mark{background:linear-gradient(transparent 38%,var(--gt) 38%,var(--gt) 92%,transparent 92%);color:inherit;padding:0 2px;border-radius:2px}
-mark.h{color:var(--g);font-weight:700}
+mark{background:color-mix(in srgb,var(--sc,var(--g)) 30%,#fff);color:color-mix(in srgb,var(--sc,var(--g)) 50%,#000);font-weight:700;padding:0 5px 1px;border-radius:6px;box-shadow:inset 0 -2px 0 color-mix(in srgb,var(--sc,var(--g)) 70%,transparent);-webkit-box-decoration-break:clone;box-decoration-break:clone}
+mark.h{color:color-mix(in srgb,var(--sc,var(--g)) 50%,#000);font-weight:700}
 .lf .rest{display:none;margin-top:6px;padding:8px 10px;border-radius:10px;background:var(--gb);font-size:19px;line-height:2}
 .lf .rest .pre{color:#7b7466;font-size:16px}
 .lf .rest .tk{display:inline-block;margin-top:4px;border-radius:8px;padding:0 8px;font-size:14px;color:#fff}
@@ -266,7 +266,7 @@ document.getElementById('q').addEventListener('input',e=>{const v=strip(e.target
 const fc=document.getElementById('fc');let cur=null;
 function nextCard(){cur=ALL[Math.floor(Math.random()*ALL.length)];fc.classList.remove('rv');
  document.getElementById('fcm').textContent='أكمل الحديث، واذكر تخريجه ورقمه';
- document.getElementById('fcq').innerHTML=cur.h.o+(cur.h.m===0?'':'…');
+ fc.style.setProperty('--sc',cur.s.c);document.getElementById('fcq').innerHTML=cur.h.o+(cur.h.m===0?'':'…');
  document.getElementById('fca').innerHTML=`<span class="tkb" style="background:${cur.s.c}">${cur.s.i} ${cur.s.t}</span> &nbsp; ${cur.c.e} ${cur.c.name} &nbsp; <b>رقم ${AR(cur.h.k)}</b> (${AR(cur.h.n)})${cur.h.w?`<span class="wh">الراوي: ${cur.h.w}</span>`:''}<br><span style="color:#7b7466;font-size:16px">${cur.h.p}</span><b>${cur.h.o}</b> ${cur.h.r}${cur.h.mn?`<span class="mn">💡 ${cur.h.mn}</span>`:''}${cfH(cur.h,false)}`;}
 document.getElementById('bCard').onclick=()=>{nextCard();fc.classList.add('on')};
 document.getElementById('fcR').onclick=()=>fc.classList.add('rv');
