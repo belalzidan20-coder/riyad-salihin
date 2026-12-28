@@ -188,24 +188,74 @@ function tkGrad(t){const c=tkCols(t);if(c.length===1)return c[0];const n=c.lengt
 function tkPie(x,y,r,cols,id){const X=x.toFixed(1),Y=y.toFixed(1),R=r.toFixed(1);
  if(cols.length===1)return '<circle cx="'+X+'" cy="'+Y+'" r="'+R+'" fill="'+cols[0]+'"/>';
  const n=cols.length;let s='<clipPath id="'+id+'"><circle cx="'+X+'" cy="'+Y+'" r="'+R+'"/></clipPath><g clip-path="url(#'+id+')">';
- for(let k=0;k<n;k++){const a0=-Math.PI/2+k*2*Math.PI/n,a1=-Math.PI/2+(k+1)*2*Math.PI/n;
-  const x0=(x+r*Math.cos(a0)).toFixed(1),y0=(y+r*Math.sin(a0)).toFixed(1),x1=(x+r*Math.cos(a1)).toFixed(1),y1=(y+r*Math.sin(a1)).toFixed(1);
-  s+='<path d="M'+X+','+Y+' L'+x0+','+y0+' A'+R+','+R+' 0 0 1 '+x1+','+y1+' Z" fill="'+cols[k]+'"/>'}
+ /* ٢٠٢٦-١٢-٢٨: تقسيم أفقي بشرائط متراصة بدل التقسيم العمودي */
+ const h=2*r/n;
+ for(let k=0;k<n;k++){s+='<rect x="'+(x-r).toFixed(1)+'" y="'+(y-r+k*h).toFixed(2)+'" width="'+(2*r).toFixed(1)+'" height="'+(h+0.3).toFixed(2)+'" fill="'+cols[k]+'"/>'}
+ for(let k=1;k<n;k++){const yy=y-r+k*h,dy=yy-y,hw=Math.sqrt(Math.max(0,r*r-dy*dy));
+  s+='<line x1="'+(x-hw).toFixed(1)+'" y1="'+yy.toFixed(2)+'" x2="'+(x+hw).toFixed(1)+'" y2="'+yy.toFixed(2)+'" stroke="rgba(255,255,255,.5)" stroke-width="0.6"/>'}
  return s+'</g>'}
+/* ٢٠٢٦-١٢-٢٨: كتابة اسم كل تخريج داخل شريط لونه في الدوائر المشتركة المقسّمة أفقيًّا */
+const TKCTX=(()=>{try{return document.createElement('canvas').getContext('2d')}catch(e){return null}})();
+function tkW(t,fs){if(TKCTX){TKCTX.font='700 '+fs+'px AmiriR, serif';const w=TKCTX.measureText(t).width;if(w>0)return w}return t.replace(/\s/g,'').length*fs*0.5}
+function tkChord(r,dy){dy=Math.abs(dy);return dy>=r?0:2*Math.sqrt(r*r-dy*dy)}
+function tkBandLabels(t){const lab=SHORT(t);const raw=lab.length>11?lab.split(' و'):[lab];return raw.map((p,j)=>j?'و'+p:p)}
+function tkSplitR(nodes,cx,cy){
+ nodes.forEach(n=>{n.cols=tkCols(n.s.t);n.r0=n.r});
+ nodes.forEach(n=>{if(n.cols.length<2)return;
+  const labs=tkBandLabels(n.s.t);const nb=n.cols.length;
+  const want=Math.max(n.r0, nb>=4?40:nb===3?36:(labs.some(l=>l.trim().split(/\s+/).length>=3)?40:32));
+  let room=Math.hypot(n.x-cx,n.y-cy)-62-4;
+  nodes.forEach(m=>{if(m!==n)room=Math.min(room,Math.hypot(n.x-m.x,n.y-m.y)-m.r0-4)});
+  n.want=Math.max(n.r0,Math.min(want,room))});
+ nodes.forEach(n=>{if(n.cols.length<2)return;let rr=n.want;
+  nodes.forEach(m=>{if(m!==n&&m.cols.length>1){const d=Math.hypot(n.x-m.x,n.y-m.y)-4;if(n.want+m.want>d)rr=Math.min(rr,Math.max(n.r0,d*n.want/(n.want+m.want)))}});
+  n.r=rr});
+}
+function tkSplitText(n){
+ const r=n.r,nb=n.cols.length,h=2*r/nb,x=n.x,y=n.y;let labs=tkBandLabels(n.s.t);
+ if(labs.length!==nb)labs=labs.slice(0,nb);
+ const cnt=AR(n.s.n);let g='';
+ const chordAt=(yy)=>tkChord(r,yy-y);
+ const bands=labs.map((lab,k)=>{
+  const top=y-r+k*h,bot=top+h,last=k===nb-1;
+  let lines=[lab];const ws=lab.trim().split(/\s+/);
+  const avail=Math.min(chordAt(top+h*0.18),chordAt(bot-h*0.18))-3;
+  if(ws.length>=3&&tkW(lab,9.5)>avail){
+   let best=null;for(let c=1;c<ws.length;c++){const a=ws.slice(0,c).join(' '),b=ws.slice(c).join(' ');const m=Math.max(tkW(a,1),tkW(b,1));if(!best||m<best.m)best={m,a,b}}
+   lines=[best.a,best.b]}
+  if(last)lines=lines.concat([cnt]);
+  return {top,bot,lines,last}});
+ let fs=nb===2?12.5:nb===3?11:10;
+ const gap=0.8;
+ const lhOf=f=>f*1.0+gap;
+ const centers=(b,f)=>{const L=b.lines.length,lh=lhOf(f);
+  if(b.last){const c0=b.top+0.8+f*0.36;return b.lines.map((t,j)=>c0+j*lh)}
+  const mid=(b.top+b.bot)/2;return b.lines.map((t,j)=>mid+(j-(L-1)/2)*lh)};
+ const fits=f=>bands.every(b=>{const cs=centers(b,f);
+   return b.lines.every((t,j)=>{const c=cs[j],fj=(b.last&&j===b.lines.length-1)?f*0.95:f;const e1=c-fj*0.36,e2=c+fj*0.36;
+    if(e1<b.top+0.5||e2>b.bot-0.5)return false;
+    const av=Math.min(chordAt(e1),chordAt(e2),chordAt(c))-2.5;return tkW(t,fj)<=av})});
+ while(fs>4.5&&!fits(fs))fs-=0.25;
+ bands.forEach(b=>{const L=b.lines.length,cs=centers(b,fs);
+  b.lines.forEach((t,j)=>{const c=cs[j];const f=(b.last&&j===L-1)?fs*0.95:fs;
+   g+=`<text x="${x.toFixed(1)}" y="${c.toFixed(1)}" text-anchor="middle" dominant-baseline="central" fill="#fff" font-size="${f.toFixed(2)}" font-weight="700" font-family="AmiriR">${t}</text>`})});
+ return g}
 const TKSH=' style="paint-order:stroke fill;stroke:rgba(0,0,0,.5);stroke-width:2.4px;stroke-linejoin:round"';
 /* ---- overview radial map ---- */
 (function(){
  const W=400,H=400,cx=200,cy=200,R=138,N=D.length;let g='';
  const nodes=D.map((s,i)=>{const a=-Math.PI/2+i*2*Math.PI/N;const r=Math.max(25,Math.min(52,10+Math.sqrt(s.n)*3));return{x:cx+R*Math.cos(a),y:cy+R*Math.sin(a),r,s,i,a}});
+ tkSplitR(nodes,cx,cy);
  nodes.forEach(n=>{const mx=cx+(R*0.5)*Math.cos(n.a+0.35),my=cy+(R*0.5)*Math.sin(n.a+0.35);
   g+=`<path d="M${cx},${cy} Q${mx.toFixed(1)},${my.toFixed(1)} ${n.x.toFixed(1)},${n.y.toFixed(1)}" stroke="${n.s.c}" stroke-width="${Math.max(2,Math.sqrt(n.s.n)/1.6).toFixed(1)}" fill="none" stroke-linecap="round" opacity=".75"/>`;
  });
  g+=`<circle cx="${cx}" cy="${cy}" r="62" fill="#26292e"/><circle cx="${cx}" cy="${cy}" r="55" fill="none" stroke="#d5d8dc" stroke-width="2" stroke-dasharray="3 4"/>`;
  g+=`<text x="${cx}" y="${cy-4}" text-anchor="middle" fill="#fff" font-size="25" font-weight="700" font-family="AmiriR">أبو هريرة</text><text x="${cx}" y="${cy+24}" text-anchor="middle" fill="#d5d8dc" font-size="16" font-family="AmiriR">${AR(total)} حديثًا</text>`;
  nodes.forEach(n=>{const lab=SHORT(n.s.t);const fs=n.r>40?16:n.r>30?12.5:10.5;const parts=lab.length>11?lab.split(' و'):[lab];
-  const cols=tkCols(n.s.t),split=cols.length>1;g+=`<g class="sn" data-i="${n.i}">`+tkPie(n.x,n.y,n.r,cols,'tkc1_'+n.i)+`<circle cx="${n.x.toFixed(1)}" cy="${n.y.toFixed(1)}" r="${n.r.toFixed(1)}" fill="none" stroke="${split?'rgba(255,255,255,.9)':n.s.hl}" stroke-width="${split?2.5:3}"/>`;
-  parts.forEach((p,j)=>{g+=`<text x="${n.x.toFixed(1)}" y="${(n.y-4-(parts.length-1)*fs*0.55+j*fs*1.1).toFixed(1)}" text-anchor="middle" fill="#fff" font-size="${fs}" font-weight="700" font-family="AmiriR"${split?TKSH:''}>${j?'و'+p:p}</text>`});
-  g+=`<text x="${n.x.toFixed(1)}" y="${(n.y+fs*0.6+6+(parts.length-1)*fs*0.55).toFixed(1)}" text-anchor="middle" fill="${split?'#fff':n.s.hl}" font-size="${fs}" font-weight="700" font-family="AmiriR"${split?TKSH:''}>${AR(n.s.n)}</text></g>`});
+  const cols=n.cols||tkCols(n.s.t),split=cols.length>1;g+=`<g class="sn" data-i="${n.i}">`+tkPie(n.x,n.y,n.r,cols,'tkc1_'+n.i)+`<circle cx="${n.x.toFixed(1)}" cy="${n.y.toFixed(1)}" r="${n.r.toFixed(1)}" fill="none" stroke="${split?'rgba(255,255,255,.9)':n.s.hl}" stroke-width="${split?2.5:3}"/>`;
+  if(split){g+=tkSplitText(n)+'</g>';return}
+  parts.forEach((p,j)=>{g+=`<text x="${n.x.toFixed(1)}" y="${(n.y-4-(parts.length-1)*fs*0.55+j*fs*1.1).toFixed(1)}" text-anchor="middle" fill="#fff" font-size="${fs}" font-weight="700" font-family="AmiriR">${j?'و'+p:p}</text>`});
+  g+=`<text x="${n.x.toFixed(1)}" y="${(n.y+fs*0.6+6+(parts.length-1)*fs*0.55).toFixed(1)}" text-anchor="middle" fill="${n.s.hl}" font-size="${fs}" font-weight="700" font-family="AmiriR">${AR(n.s.n)}</text></g>`});
  const leg=[...new Map(D.flatMap(s=>s.cl).map(c=>[c.id,c])).values()].map(c=>c.e+' '+c.name).join(' · ');
  document.getElementById('ov').innerHTML=`<svg viewBox="-30 -30 ${W+60} ${H+60}" role="img" aria-label="خريطة التخريجات">${g}</svg><div class="lg">اضغط على تخريج للانتقال إليه. العناقيد بأول كلمة:<br>${leg}</div>`;
  document.querySelectorAll('.sn').forEach(e=>e.addEventListener('click',()=>{const s=document.getElementById('s'+e.dataset.i);s.classList.remove('cl0');s.scrollIntoView({behavior:'smooth'})}));
