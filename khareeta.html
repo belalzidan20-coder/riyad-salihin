@@ -199,6 +199,11 @@ body.pr .hc-bar{display:none}
 #fc .ans .incl{margin:6px 0}
 body.test .lf:not(.so) .incl{display:none}
 body.pr .incl{font-size:12px;margin:1px 32px 1px 0;padding:0 6px}
+.varbox{margin:10px 0 2px;padding:8px 12px 10px;border:1px solid #d3d5d9;border-right:4px solid #9aa0a8;border-radius:10px;background:#f6f7f8;color:#2f3338;font-size:18px;line-height:2}
+.varbox .varh{font-size:15px;font-weight:700;color:#4b5058;margin-bottom:4px;padding-bottom:3px;border-bottom:1px dashed #c9ccd1}
+.varbox .vart{color:#2f3338}
+#fc .ans .varbox{margin:10px 0 4px}
+body.pr .varbox{font-size:13px;line-height:1.6;padding:3px 8px}
 </style>
 </head>
 <body>
@@ -325,6 +330,9 @@ function drawOv(){
  document.querySelectorAll('.sn').forEach(e=>e.addEventListener('click',()=>{const s=document.getElementById('s'+e.dataset.i);s.classList.remove('cl0');s.scrollIntoView({behavior:'smooth'})}));
 }
 const inclH=(h,extra)=>h.includes&&h.includes.length?'<div class="incl'+(extra?' incl-rest':'')+'"><b>يشمل:</b> '+h.includes.map(AR).join('، ')+'</div>':'';
+/* هامش: لفظ آخر */
+const escV=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const varH=h=>h.variants&&h.variants.length?h.variants.map(v=>'<div class="varbox"><div class="varh">هامش — لفظ آخر (حديث '+AR(v.n)+'):</div><div class="vart">'+escV(v.text)+'</div></div>').join(''):'';
 /* تنبيهات التشابه */
 const cfH=(h,link)=>{if(!h.cf||!h.cf.length)return'';return '<div class="cf"><div class="cft">⚠️ انتبه للتشابه</div>'+h.cf.map(e=>`<div class="cfi"><span class="cfw">يشبهه في <b class="cfk">[${e.k} ${e.i}]</b></span> ${link?`<a class="cfj" role="button" data-j="${e.m}"><bdi>«${e.o}»</bdi> <bdi>(رقم ${AR(e.q)})</bdi> ↗</a>`:`<span><bdi>«${e.o}»</bdi> <bdi>(رقم ${AR(e.q)})</bdi></span>`}<span class="cfd"><i>الفارق</i> هنا: ${e.me}</span><span class="cfd cfd2">وهناك: ${e.ot}</span></div>`).join('')+'</div>'};
 let cfCount=0;D.forEach(s=>s.cl.forEach(c=>c.L.forEach(h=>{if(h.cf&&h.cf.length)cfCount++})));
@@ -412,7 +420,7 @@ function ckOpen(lf){
  const rest=lf.querySelector('.rest');if(!rest||rest.classList.contains('hc-rest'))return;
  const h=CKMAP.get(String(lf.dataset.n));if(!h||!h.ck||h.ck.length===0)return;
  const tk=rest.querySelector('.tk');
- rest.innerHTML=inclH(h,true)+ckContent(h)+(tk?tk.outerHTML:'');
+ rest.innerHTML=inclH(h,true)+ckContent(h)+(tk?tk.outerHTML:'')+varH(h);
  rest.classList.add('hc-rest');
 }
 function ckReset(lf){
@@ -431,7 +439,7 @@ D.forEach((s,i)=>{
   const multi=new Set(c.L.map(h=>h.g||'')).size>1;let pg=null;
   c.L.forEach(h=>{ALL.push({h,s,c});
    if(multi&&h.g&&h.g!==pg){if(pg!==null)html+=`</div></div>`;pg=h.g;const gn=c.L.filter(x=>x.g===h.g).length;html+=`<div class="sg" role="button" tabindex="0" aria-expanded="true"><span class="sga" aria-hidden="true">▾</span><span class="sgn">${h.g}</span><span class="sgc">· ${AR(gn)}</span></div><div class="sgb"><div class="sgi">`}
-   html+=`<div class="lf${done[h.n]?' dn':''}" data-n="${h.n}"><div class="row"><span class="no">${AR(h.k)}</span><span class="o">${h.o}${h.m===0?'':'…'}</span><span class="hid">${c.e} • • • اضغط</span><span class="og">(${AR(h.n)})</span><button class="ok" aria-label="حفظته">✓</button></div>${h.w?`<div class="wh">الراوي: ${h.w}</div>`:''}${inclH(h,false)}${cfH(h,true)}<div class="rest">${inclH(h,true)}<span class="pre">${h.p}</span><b>${h.o}</b> ${h.r}<br><span class="tk" style="background:${tkGrad(s.t)}">${s.t}</span></div></div>`});
+   html+=`<div class="lf${done[h.n]?' dn':''}" data-n="${h.n}"><div class="row"><span class="no">${AR(h.k)}</span><span class="o">${h.o}${h.m===0?'':'…'}</span><span class="hid">${c.e} • • • اضغط</span><span class="og">(${AR(h.n)})</span><button class="ok" aria-label="حفظته">✓</button></div>${h.w?`<div class="wh">الراوي: ${h.w}</div>`:''}${inclH(h,false)}${cfH(h,true)}<div class="rest">${inclH(h,true)}<span class="pre">${h.p}</span><b>${h.o}</b> ${h.r}<br><span class="tk" style="background:${tkGrad(s.t)}">${s.t}</span>${varH(h)}</div></div>`});
   if(pg!==null)html+=`</div></div>`;
   html+=`</div></div>`});
  html+=`</div></div></section>`;
@@ -483,7 +491,7 @@ const fc=document.getElementById('fc');let cur=null;
 function nextCard(){cur=ALL[Math.floor(Math.random()*ALL.length)];fc.classList.remove('rv');
  document.getElementById('fcm').textContent='أكمل الحديث، واذكر تخريجه ورقمه';
  fc.style.setProperty('--sc',cur.s.c);document.getElementById('fcq').innerHTML=cur.h.o+(cur.h.m===0?'':'…');
- document.getElementById('fca').innerHTML=`${inclH(cur.h,true)}<span class="tkb" style="background:${tkGrad(cur.s.t)}">${cur.s.t}</span> &nbsp; ${cur.c.e} ${cur.c.name} &nbsp; <b>رقم ${AR(cur.h.k)}</b> (${AR(cur.h.n)})${cur.h.w?`<span class="wh">الراوي: ${cur.h.w}</span>`:''}<br><span style="color:#7b7466;font-size:16px">${cur.h.ck&&cur.h.ck.length?'':cur.h.p}</span>${cur.h.ck&&cur.h.ck.length?ckContent(cur.h):'<b>'+cur.h.o+'</b> '+cur.h.r}${cfH(cur.h,false)}`;}
+ document.getElementById('fca').innerHTML=`${inclH(cur.h,true)}<span class="tkb" style="background:${tkGrad(cur.s.t)}">${cur.s.t}</span> &nbsp; ${cur.c.e} ${cur.c.name} &nbsp; <b>رقم ${AR(cur.h.k)}</b> (${AR(cur.h.n)})${cur.h.w?`<span class="wh">الراوي: ${cur.h.w}</span>`:''}<br><span style="color:#7b7466;font-size:16px">${cur.h.ck&&cur.h.ck.length?'':cur.h.p}</span>${cur.h.ck&&cur.h.ck.length?ckContent(cur.h):'<b>'+cur.h.o+'</b> '+cur.h.r}${cfH(cur.h,false)}${varH(cur.h)}`;}
 document.getElementById('bCard').onclick=()=>{nextCard();fc.classList.add('on')};
 document.getElementById('fcR').onclick=()=>fc.classList.add('rv');
 document.getElementById('fcN').onclick=nextCard;
