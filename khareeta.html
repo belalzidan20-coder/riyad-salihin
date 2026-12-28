@@ -193,6 +193,12 @@ body.pr .hc-bar{display:none}
  .hc-num{flex-basis:23px;width:23px}
  #fc .card{padding:12px}
 }
+.incl{display:inline-block;max-width:100%;margin:4px 44px 2px 4px;padding:1px 10px;border:1px solid #c9cbd0;border-radius:9px;background:#f0f1f3;color:#26292e;font-size:14px;line-height:1.7;font-weight:400;overflow-wrap:anywhere}
+.incl b{font-weight:700;color:#26292e}
+.incl-rest{margin:0 0 6px;background:#fff}
+#fc .ans .incl{margin:6px 0}
+body.test .lf:not(.so) .incl{display:none}
+body.pr .incl{font-size:12px;margin:1px 32px 1px 0;padding:0 6px}
 </style>
 </head>
 <body>
@@ -318,6 +324,7 @@ function drawOv(){
  document.getElementById('ov').innerHTML=`<svg viewBox="-30 -30 ${W+60} ${H+60}" role="img" aria-label="خريطة التخريجات">${g}</svg><div class="lg">اضغط على تخريج للانتقال إليه. العناقيد بأول كلمة:<br>${leg}</div>`;
  document.querySelectorAll('.sn').forEach(e=>e.addEventListener('click',()=>{const s=document.getElementById('s'+e.dataset.i);s.classList.remove('cl0');s.scrollIntoView({behavior:'smooth'})}));
 }
+const inclH=(h,extra)=>h.includes&&h.includes.length?'<div class="incl'+(extra?' incl-rest':'')+'"><b>يشمل:</b> '+h.includes.map(AR).join('، ')+'</div>':'';
 /* تنبيهات التشابه */
 const cfH=(h,link)=>{if(!h.cf||!h.cf.length)return'';return '<div class="cf"><div class="cft">⚠️ انتبه للتشابه</div>'+h.cf.map(e=>`<div class="cfi"><span class="cfw">يشبهه في <b class="cfk">[${e.k} ${e.i}]</b></span> ${link?`<a class="cfj" role="button" data-j="${e.m}"><bdi>«${e.o}»</bdi> <bdi>(رقم ${AR(e.q)})</bdi> ↗</a>`:`<span><bdi>«${e.o}»</bdi> <bdi>(رقم ${AR(e.q)})</bdi></span>`}<span class="cfd"><i>الفارق</i> هنا: ${e.me}</span><span class="cfd cfd2">وهناك: ${e.ot}</span></div>`).join('')+'</div>'};
 let cfCount=0;D.forEach(s=>s.cl.forEach(c=>c.L.forEach(h=>{if(h.cf&&h.cf.length)cfCount++})));
@@ -405,7 +412,7 @@ function ckOpen(lf){
  const rest=lf.querySelector('.rest');if(!rest||rest.classList.contains('hc-rest'))return;
  const h=CKMAP.get(String(lf.dataset.n));if(!h||!h.ck||h.ck.length===0)return;
  const tk=rest.querySelector('.tk');
- rest.innerHTML=ckContent(h)+(tk?tk.outerHTML:'');
+ rest.innerHTML=inclH(h,true)+ckContent(h)+(tk?tk.outerHTML:'');
  rest.classList.add('hc-rest');
 }
 function ckReset(lf){
@@ -424,7 +431,7 @@ D.forEach((s,i)=>{
   const multi=new Set(c.L.map(h=>h.g||'')).size>1;let pg=null;
   c.L.forEach(h=>{ALL.push({h,s,c});
    if(multi&&h.g&&h.g!==pg){if(pg!==null)html+=`</div></div>`;pg=h.g;const gn=c.L.filter(x=>x.g===h.g).length;html+=`<div class="sg" role="button" tabindex="0" aria-expanded="true"><span class="sga" aria-hidden="true">▾</span><span class="sgn">${h.g}</span><span class="sgc">· ${AR(gn)}</span></div><div class="sgb"><div class="sgi">`}
-   html+=`<div class="lf${done[h.n]?' dn':''}" data-n="${h.n}"><div class="row"><span class="no">${AR(h.k)}</span><span class="o">${h.o}${h.m===0?'':'…'}</span><span class="hid">${c.e} • • • اضغط</span><span class="og">(${AR(h.n)})</span><button class="ok" aria-label="حفظته">✓</button></div>${h.w?`<div class="wh">الراوي: ${h.w}</div>`:''}${cfH(h,true)}<div class="rest"><span class="pre">${h.p}</span><b>${h.o}</b> ${h.r}<br><span class="tk" style="background:${tkGrad(s.t)}">${s.t}</span></div></div>`});
+   html+=`<div class="lf${done[h.n]?' dn':''}" data-n="${h.n}"><div class="row"><span class="no">${AR(h.k)}</span><span class="o">${h.o}${h.m===0?'':'…'}</span><span class="hid">${c.e} • • • اضغط</span><span class="og">(${AR(h.n)})</span><button class="ok" aria-label="حفظته">✓</button></div>${h.w?`<div class="wh">الراوي: ${h.w}</div>`:''}${inclH(h,false)}${cfH(h,true)}<div class="rest">${inclH(h,true)}<span class="pre">${h.p}</span><b>${h.o}</b> ${h.r}<br><span class="tk" style="background:${tkGrad(s.t)}">${s.t}</span></div></div>`});
   if(pg!==null)html+=`</div></div>`;
   html+=`</div></div>`});
  html+=`</div></div></section>`;
@@ -476,7 +483,7 @@ const fc=document.getElementById('fc');let cur=null;
 function nextCard(){cur=ALL[Math.floor(Math.random()*ALL.length)];fc.classList.remove('rv');
  document.getElementById('fcm').textContent='أكمل الحديث، واذكر تخريجه ورقمه';
  fc.style.setProperty('--sc',cur.s.c);document.getElementById('fcq').innerHTML=cur.h.o+(cur.h.m===0?'':'…');
- document.getElementById('fca').innerHTML=`<span class="tkb" style="background:${tkGrad(cur.s.t)}">${cur.s.t}</span> &nbsp; ${cur.c.e} ${cur.c.name} &nbsp; <b>رقم ${AR(cur.h.k)}</b> (${AR(cur.h.n)})${cur.h.w?`<span class="wh">الراوي: ${cur.h.w}</span>`:''}<br><span style="color:#7b7466;font-size:16px">${cur.h.ck&&cur.h.ck.length?'':cur.h.p}</span>${cur.h.ck&&cur.h.ck.length?ckContent(cur.h):'<b>'+cur.h.o+'</b> '+cur.h.r}${cfH(cur.h,false)}`;}
+ document.getElementById('fca').innerHTML=`${inclH(cur.h,true)}<span class="tkb" style="background:${tkGrad(cur.s.t)}">${cur.s.t}</span> &nbsp; ${cur.c.e} ${cur.c.name} &nbsp; <b>رقم ${AR(cur.h.k)}</b> (${AR(cur.h.n)})${cur.h.w?`<span class="wh">الراوي: ${cur.h.w}</span>`:''}<br><span style="color:#7b7466;font-size:16px">${cur.h.ck&&cur.h.ck.length?'':cur.h.p}</span>${cur.h.ck&&cur.h.ck.length?ckContent(cur.h):'<b>'+cur.h.o+'</b> '+cur.h.r}${cfH(cur.h,false)}`;}
 document.getElementById('bCard').onclick=()=>{nextCard();fc.classList.add('on')};
 document.getElementById('fcR').onclick=()=>fc.classList.add('rv');
 document.getElementById('fcN').onclick=nextCard;
