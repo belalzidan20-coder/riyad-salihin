@@ -332,7 +332,7 @@ function drawOv(){
 const inclH=(h,extra)=>h.includes&&h.includes.length?'<div class="incl'+(extra?' incl-rest':'')+'"><b>يشمل:</b> '+h.includes.map(AR).join('، ')+'</div>':'';
 /* هامش: لفظ آخر */
 const escV=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-const varH=h=>h.variants&&h.variants.length?h.variants.map(v=>'<div class="varbox"><div class="varh">هامش — لفظ آخر (حديث '+AR(v.n)+'):</div><div class="vart">'+escV(v.text)+'</div></div>').join(''):'';
+const varH=h=>h.variants&&h.variants.length?h.variants.map(v=>'<div class="varbox"><div class="varh">'+(v.label?escV(v.label):'هامش — لفظ آخر (حديث '+AR(v.n)+')')+':</div><div class="vart">'+escV(v.text)+'</div></div>').join(''):'';
 /* تنبيهات التشابه */
 const cfH=(h,link)=>{if(!h.cf||!h.cf.length)return'';return '<div class="cf"><div class="cft">⚠️ انتبه للتشابه</div>'+h.cf.map(e=>`<div class="cfi"><span class="cfw">يشبهه في <b class="cfk">[${e.k} ${e.i}]</b></span> ${link?`<a class="cfj" role="button" data-j="${e.m}"><bdi>«${e.o}»</bdi> <bdi>(رقم ${AR(e.q)})</bdi> ↗</a>`:`<span><bdi>«${e.o}»</bdi> <bdi>(رقم ${AR(e.q)})</bdi></span>`}<span class="cfd"><i>الفارق</i> هنا: ${e.me}</span><span class="cfd cfd2">وهناك: ${e.ot}</span></div>`).join('')+'</div>'};
 let cfCount=0;D.forEach(s=>s.cl.forEach(c=>c.L.forEach(h=>{if(h.cf&&h.cf.length)cfCount++})));
