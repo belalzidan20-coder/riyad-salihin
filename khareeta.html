@@ -163,6 +163,36 @@ body.pr .ch2{break-after:avoid;padding:3px 10px}
 body.pr .sh{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 body.pr .sh .ch,body.pr .ch2 .dn{display:none}
 @page{size:A4;margin:12mm 11mm 14mm}
+
+/* hadith-chunks */
+.hc{margin:6px 0 4px;cursor:default}
+.hc-bar{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;margin:0 0 7px;line-height:1.4}
+.hc-count{font-size:14px;color:#55585e}
+.hc-actions{display:flex;gap:6px;flex-wrap:wrap}
+.hc button{font-family:inherit;min-height:38px;border:1px solid #c9cbd0;background:#fff;color:#26292e;border-radius:10px;padding:3px 12px;font-size:15px;font-weight:700;line-height:1.4;cursor:pointer}
+.hc button.hc-toggle{background:#26292e;border-color:#26292e;color:#fff}
+.hc button[hidden]{display:none}
+.hc button:focus-visible,.hc-item:focus-visible{outline:2px solid #26292e;outline-offset:2px}
+.hc-list{display:flex;flex-direction:column;gap:7px}
+.hc-item{display:flex;align-items:flex-start;gap:8px;min-width:0;padding:6px 9px;border-radius:11px;background:#fff;border:1px solid color-mix(in srgb,var(--sc,#26292e) 22%,#dfe0e3);border-right:3px solid color-mix(in srgb,var(--sc,#26292e) 55%,#777b82);font-size:19px;line-height:1.95;color:var(--ink);font-weight:400}
+.hc-num{flex:0 0 25px;width:25px;height:25px;margin-top:6px;border-radius:7px;background:#eceef0;color:#26292e;font-size:13px;font-weight:700;line-height:25px;text-align:center;user-select:none;-webkit-user-select:none}
+.hc-text{flex:1;min-width:0;overflow-wrap:anywhere}
+.hc-text b{font-weight:700}
+.hc-cue{display:none;flex:1;color:#62656b;font-size:15px;line-height:1.8;align-self:center;user-select:none;-webkit-user-select:none}
+.hc.recite .hc-item{cursor:pointer}
+.hc-item.hc-hidden{background:#f0f1f3;border-style:dashed;border-right-style:solid;min-height:48px}
+.hc-item.hc-hidden .hc-text{display:none}
+.hc-item.hc-hidden .hc-cue{display:block}
+.hc-body{flex:1;min-width:0;overflow-wrap:anywhere}
+.hc-body .hc-text{display:inline}
+.hc-body .hc-pre{color:#7b7466;font-size:16px;font-weight:400}
+.lf .rest.hc-rest{padding:7px 6px}
+body.pr .hc-bar{display:none}
+@media(max-width:420px){
+ .hc-item{gap:6px;padding:5px 7px;font-size:18px;line-height:1.9}
+ .hc-num{flex-basis:23px;width:23px}
+ #fc .card{padding:12px}
+}
 </style>
 </head>
 <body>
@@ -297,9 +327,94 @@ function jumpTo(n){if(!document.querySelector('.lf[data-n="'+n+'"]')){for(const 
  lf.closest('.sec').classList.remove('cl0');lf.closest('.cl').classList.add('op');
  const sgb=lf.closest('.sgb');if(sgb&&sgb.previousElementSibling&&sgb.previousElementSibling.classList.contains('sg')){sgb.previousElementSibling.classList.remove('closed');sgb.previousElementSibling.setAttribute('aria-expanded','true');const ar=sgb.previousElementSibling.querySelector('.sga');if(ar)ar.textContent='▾'}
  lf.scrollIntoView({behavior:'smooth',block:'center'});lf.classList.remove('flash');void lf.offsetWidth;lf.classList.add('flash');setTimeout(()=>lf.classList.remove('flash'),2100)}
+/* hadith-chunks */
+let CKMAP=new Map();
+function ckSplitSource(src,cuts){
+ const tokens=src.match(/<[^>]+>|[^<]+/g)||[];
+ const out=[],stack=[];let cur='',pos=0,ci=0;
+ function cut(){
+  const moved=[];
+  while(stack.length&&cur.endsWith(stack[stack.length-1].open)){
+   const t=stack.pop();cur=cur.slice(0,-t.open.length);moved.unshift(t);
+  }
+  for(let j=stack.length-1;j>=0;j--)cur+=stack[j].close;
+  out.push(cur);stack.push(...moved);
+  cur=stack.map(t=>t.open).join('');ci++;
+ }
+ for(const tok of tokens){
+  if(tok[0]==='<'){
+   if(tok.startsWith('</')){stack.pop();cur+=tok;}
+   else{const name=tok.match(/^<([a-zA-Z0-9]+)/)[1];stack.push({open:tok,close:'</'+name+'>'});cur+=tok;}
+  }else{
+   let i=0;
+   while(ci<cuts.length&&cuts[ci]<=pos+tok.length){
+    const n=cuts[ci]-pos;cur+=tok.slice(i,n);i=n;cut();
+   }
+   cur+=tok.slice(i);pos+=tok.length;
+  }
+ }
+ out.push(cur);return out;
+}
+function ckContent(h){
+ const parts=ckSplitSource('<b>'+h.o+'</b> '+h.r,h.ck);
+ const n=parts.length;
+ const label=n<=10?AR(n)+' مقاطع للحفظ':AR(n)+' مقطعًا للحفظ';
+ return '<div class="hc"><div class="hc-bar"><span class="hc-count">'+label+'</span><div class="hc-actions"><button type="button" class="hc-next" hidden>اكشف المقطع التالي</button><button type="button" class="hc-toggle" aria-pressed="false">تسميع بالمقاطع</button></div></div><div class="hc-list">'+parts.map((x,i)=>'<div class="hc-item"><span class="hc-num" aria-hidden="true">'+AR(i+1)+'</span>'+(i===0?'<div class="hc-body"><span class="pre hc-pre">'+h.p+'</span>':'')+'<span class="hc-text">'+x+'</span><span class="hc-cue" aria-hidden="true">اضغط لإظهار المقطع '+AR(i+1)+'</span>'+(i===0?'</div>':'')+'</div>').join('')+'</div></div>';
+}
+function ckSet(item,hidden,i){
+ item.classList.toggle('hc-hidden',hidden);
+ if(item.closest('.hc').classList.contains('recite')){
+  item.setAttribute('role','button');item.setAttribute('tabindex','0');
+  item.setAttribute('aria-expanded',hidden?'false':'true');
+  item.setAttribute('aria-label',(hidden?'إظهار المقطع ':'إخفاء المقطع ')+AR(i+1));
+ }else{
+  item.removeAttribute('role');item.removeAttribute('tabindex');item.removeAttribute('aria-expanded');item.removeAttribute('aria-label');
+ }
+}
+function ckUpdate(box){
+ const items=[...box.querySelectorAll('.hc-item')];
+ box.querySelector('.hc-next').hidden=!box.classList.contains('recite')||!items.some(x=>x.classList.contains('hc-hidden'));
+}
+function ckMode(box,on){
+ box.classList.toggle('recite',on);
+ const b=box.querySelector('.hc-toggle');
+ b.textContent=on?'إظهار الكل':'تسميع بالمقاطع';
+ b.setAttribute('aria-pressed',on?'true':'false');
+ [...box.querySelectorAll('.hc-item')].forEach((x,i)=>ckSet(x,on,i));
+ ckUpdate(box);
+}
+function ckActivate(e){
+ const box=e.target.closest('.hc');if(!box)return;
+ if(e.target.closest('.hc-toggle')){ckMode(box,!box.classList.contains('recite'));return;}
+ const items=[...box.querySelectorAll('.hc-item')];
+ if(e.target.closest('.hc-next')){
+  const i=items.findIndex(x=>x.classList.contains('hc-hidden'));
+  if(i>=0){ckSet(items[i],false,i);ckUpdate(box);
+   const r=items[i].getBoundingClientRect();
+   if(r.bottom>window.innerHeight||r.top<0)items[i].scrollIntoView({behavior:'smooth',block:'center'});
+  }
+  return;
+ }
+ const item=e.target.closest('.hc-item');
+ if(item&&box.classList.contains('recite')){
+  const sel=window.getSelection();if(sel&&!sel.isCollapsed&&sel.containsNode(item,true))return;
+  ckSet(item,!item.classList.contains('hc-hidden'),items.indexOf(item));ckUpdate(box);
+ }
+}
+function ckOpen(lf){
+ const rest=lf.querySelector('.rest');if(!rest||rest.classList.contains('hc-rest'))return;
+ const h=CKMAP.get(String(lf.dataset.n));if(!h||!h.ck||h.ck.length===0)return;
+ const tk=rest.querySelector('.tk');
+ rest.innerHTML=ckContent(h)+(tk?tk.outerHTML:'');
+ rest.classList.add('hc-rest');
+}
+function ckReset(lf){
+ const box=lf.querySelector('.hc.recite');if(box)ckMode(box,false);
+}
+
 /* ---- tree ---- */
 const tree=document.getElementById('tree');let html='';const ALL=[];
-function buildTree(){html='';ALL.length=0;
+function buildTree(){html='';ALL.length=0;CKMAP=new Map();D.forEach(s=>s.cl.forEach(c=>c.L.forEach(h=>CKMAP.set(String(h.n),h))));
 D.forEach((s,i)=>{
  html+=`<section class="sec" id="s${i}" style="--sc:${s.c};--sbg:${s.bg}"><div class="sh" style="background:${tkGrad(s.t)}"><span class="ic">${AR(s.n)}</span><h2>${s.t}<small>${AR(s.cl.length)} عناقيد · ${s.cl.map(c=>c.e).join(' ')}</small></h2><span class="ch">▾</span></div><div class="sb">`;
  if(s.cl.length>2) html+=`<div class="chips">`+s.cl.map((c,j)=>`<span class="chip" style="border-color:${s.c};color:${s.c}" data-j="s${i}c${j}">${c.e} ${c.name.replace(/[«»]/g,'')} ${AR(c.L.length)}</span>`).join('')+`</div>`;
@@ -317,6 +432,7 @@ D.forEach((s,i)=>{
 tree.innerHTML=html;}
 function upd(){document.querySelectorAll('.cl').forEach(cl=>{const L=cl.querySelectorAll('.lf'),d=cl.querySelectorAll('.lf.dn').length;cl.querySelector('[data-dn]').textContent=d?('✓ '+AR(d)+'/'+AR(L.length)):''})}
 tree.addEventListener('click',e=>{
+ if(e.target.closest('.hc')){ckActivate(e);return}
  const cj=e.target.closest('.cfj');if(cj){jumpTo(cj.dataset.j);return}
  const ok=e.target.closest('.ok');if(ok){const lf=ok.closest('.lf'),n=lf.dataset.n;if(done[n])delete done[n];else done[n]=1;lf.classList.toggle('dn',!!done[n]);save();upd();return}
  const chip=e.target.closest('.chip');if(chip){const c=document.getElementById(chip.dataset.j);c.classList.add('op');c.scrollIntoView({behavior:'smooth',block:'start'});return}
@@ -325,12 +441,18 @@ tree.addEventListener('click',e=>{
  const ch=e.target.closest('.ch2');if(ch){ch.parentNode.classList.toggle('op');return}
  const lf=e.target.closest('.lf');if(lf){
   if(document.body.classList.contains('test')&&!lf.classList.contains('so')){lf.classList.add('so');return}
-  lf.classList.toggle('sr');if(!lf.classList.contains('sr'))lf.classList.remove('so');}
+  lf.classList.toggle('sr');if(lf.classList.contains('sr'))ckOpen(lf);else{lf.classList.remove('so');ckReset(lf);}}
 });
+document.addEventListener('keydown',e=>{
+ if(e.key!=='Enter'&&e.key!==' ')return;
+ const item=e.target.closest('.hc.recite .hc-item');
+ if(item){e.preventDefault();ckActivate(e);}
+});
+document.getElementById('fc').addEventListener('click',e=>{if(e.target.closest('.hc'))ckActivate(e)});
 tree.addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const sg=e.target.closest('.sg');if(!sg)return;e.preventDefault();const closed=sg.classList.toggle('closed');sg.setAttribute('aria-expanded',closed?'false':'true');const ar=sg.querySelector('.sga');if(ar)ar.textContent=closed?'▸':'▾'});
 const bRev=document.getElementById('bRev'),bTest=document.getElementById('bTest'),bAll=document.getElementById('bAll');
 bRev.onclick=()=>{document.body.classList.remove('test');bRev.classList.add('on');bTest.classList.remove('on')};
-bTest.onclick=()=>{document.body.classList.add('test');document.querySelectorAll('.lf').forEach(l=>l.classList.remove('so','sr'));bTest.classList.add('on');bRev.classList.remove('on')};
+bTest.onclick=()=>{document.body.classList.add('test');document.querySelectorAll('.lf').forEach(l=>{l.classList.remove('so','sr');ckReset(l)});bTest.classList.add('on');bRev.classList.remove('on')};
 let allOpen=false;bAll.onclick=()=>{allOpen=!allOpen;document.querySelectorAll('.cl').forEach(c=>c.classList.toggle('op',allOpen));document.querySelectorAll('.sec').forEach(s=>s.classList.remove('cl0'));if(allOpen)document.querySelectorAll('.sg').forEach(g=>{g.classList.remove('closed');g.setAttribute('aria-expanded','true');const ar=g.querySelector('.sga');if(ar)ar.textContent='▾'});bAll.textContent=allOpen?'⇕ طيّ الكل':'⇕ فتح الكل'};
 /* الروابط البصرية ملغاة مؤقتًا ومحفوظة جانبًا في backups/mnemonics_saved_aside */
 /* تنبيهات التشابه: إظهار/إخفاء (مفعّلة افتراضيًا، ويُحفظ الاختيار) */
@@ -354,7 +476,7 @@ const fc=document.getElementById('fc');let cur=null;
 function nextCard(){cur=ALL[Math.floor(Math.random()*ALL.length)];fc.classList.remove('rv');
  document.getElementById('fcm').textContent='أكمل الحديث، واذكر تخريجه ورقمه';
  fc.style.setProperty('--sc',cur.s.c);document.getElementById('fcq').innerHTML=cur.h.o+(cur.h.m===0?'':'…');
- document.getElementById('fca').innerHTML=`<span class="tkb" style="background:${tkGrad(cur.s.t)}">${cur.s.t}</span> &nbsp; ${cur.c.e} ${cur.c.name} &nbsp; <b>رقم ${AR(cur.h.k)}</b> (${AR(cur.h.n)})${cur.h.w?`<span class="wh">الراوي: ${cur.h.w}</span>`:''}<br><span style="color:#7b7466;font-size:16px">${cur.h.p}</span><b>${cur.h.o}</b> ${cur.h.r}${cfH(cur.h,false)}`;}
+ document.getElementById('fca').innerHTML=`<span class="tkb" style="background:${tkGrad(cur.s.t)}">${cur.s.t}</span> &nbsp; ${cur.c.e} ${cur.c.name} &nbsp; <b>رقم ${AR(cur.h.k)}</b> (${AR(cur.h.n)})${cur.h.w?`<span class="wh">الراوي: ${cur.h.w}</span>`:''}<br><span style="color:#7b7466;font-size:16px">${cur.h.ck&&cur.h.ck.length?'':cur.h.p}</span>${cur.h.ck&&cur.h.ck.length?ckContent(cur.h):'<b>'+cur.h.o+'</b> '+cur.h.r}${cfH(cur.h,false)}`;}
 document.getElementById('bCard').onclick=()=>{nextCard();fc.classList.add('on')};
 document.getElementById('fcR').onclick=()=>fc.classList.add('rv');
 document.getElementById('fcN').onclick=nextCard;
