@@ -54,6 +54,14 @@ main{padding:10px 10px 0;max-width:760px;margin:0 auto}
 .lv{display:none;margin:4px 22px 6px 0;position:relative}
 .cl.op .lv{display:block}
 .lv::before{content:"";position:absolute;right:-12px;top:0;bottom:18px;border-right:2px dotted var(--sc)}
+/* مجموعات فرعية داخل العنقود */
+.sg{position:relative;display:flex;align-items:baseline;gap:6px;margin:10px 0 4px;padding:1px 10px 2px;border-right:3px solid var(--sc);border-radius:0 9px 9px 0;background:color-mix(in srgb,var(--sc) 8%,#fff);color:var(--ink);font-weight:700;font-size:16.5px;line-height:1.75}
+.sg .sgn{color:var(--ink)}
+.sg .sgc{color:var(--ink);font-weight:400;font-size:14px;opacity:.8}
+.sg::before{content:"";position:absolute;right:-12px;top:50%;width:10px;border-top:2px dotted var(--sc)}
+.sg.fx{display:none}
+body.pr .sg{break-inside:avoid;break-after:avoid;font-size:13px;margin:4px 0 2px;padding:0 6px}
+body.pr .sg::before{display:none}
 /* leaves */
 .lf{position:relative;margin:6px 0;padding:6px 8px;border-radius:12px;background:#fdfcf8;border:1px solid #ece5d4;cursor:pointer}
 .lf::before{content:"";position:absolute;right:-12px;top:22px;width:10px;border-top:2px dotted var(--sc)}
@@ -221,7 +229,9 @@ D.forEach((s,i)=>{
  html+=`<div class="cls">`;
  s.cl.forEach((c,j)=>{
   html+=`<div class="cl" id="s${i}c${j}"><div class="ch2"><span class="em">${c.e}</span><span class="nm"><b>${c.name}</b><i>${c.hook}</i></span><span class="dn" data-dn></span><span class="cnt">${AR(c.L.length)}</span></div><div class="lv">`;
+  const multi=new Set(c.L.map(h=>h.g||'')).size>1;let pg=null;
   c.L.forEach(h=>{ALL.push({h,s,c});
+   if(multi&&h.g&&h.g!==pg){pg=h.g;const gn=c.L.filter(x=>x.g===h.g).length;html+=`<div class="sg"><span class="sgn">${h.g}</span><span class="sgc">· ${AR(gn)}</span></div>`}
    html+=`<div class="lf${done[h.n]?' dn':''}" data-n="${h.n}"><div class="row"><span class="no">${AR(h.k)}</span><span class="o">${h.o}${h.m===0?'':'…'}</span><span class="hid">${c.e} • • • اضغط</span><span class="og">(${AR(h.n)})</span><button class="ok" aria-label="حفظته">✓</button></div>${h.w?`<div class="wh">الراوي: ${h.w}</div>`:''}${cfH(h,true)}<div class="rest"><span class="pre">${h.p}</span><b>${h.o}</b> ${h.r}<br><span class="tk" style="background:${s.c}">${s.t}</span></div></div>`});
   html+=`</div></div>`});
  html+=`</div></div></section>`;
@@ -256,6 +266,7 @@ document.getElementById('q').addEventListener('input',e=>{const v=strip(e.target
  document.querySelectorAll('.cl').forEach(c=>{const any=c.querySelectorAll('.lf:not(.fx)').length;c.style.display=(v&&!any)?'none':'';if(v)c.classList.toggle('op',!!any)});
  document.querySelectorAll('.sec').forEach(s=>{const any=s.querySelectorAll('.lf:not(.fx)').length;s.style.display=(v&&!any)?'none':'';if(v&&any)s.classList.remove('cl0')});
  if(!v)document.querySelectorAll('.cl').forEach(c=>c.classList.remove('op'));
+ document.querySelectorAll('.sg').forEach(g=>{let n=g.nextElementSibling,any=false;while(n&&!n.classList.contains('sg')){if(n.classList.contains('lf')&&!n.classList.contains('fx'))any=true;n=n.nextElementSibling}g.classList.toggle('fx',!!v&&!any)});
 });
 /* flashcard */
 const fc=document.getElementById('fc');let cur=null;
