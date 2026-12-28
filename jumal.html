@@ -45,6 +45,19 @@ const DIG='٠١٢٣٤٥٦٧٨٩',arn=n=>String(n).replace(/\d/g,d=>DIG[d]);
 const esc=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
 const HARQ=/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g,strip=s=>s.replace(HARQ,'');
 const tkc=t=>D.TK[t]||D.TKD;const TKI={"متفق عليه":"🤝","رواه مسلم":"📿","رواه البخاري":"💨","رواه الترمذي":"🫖","رواه أبو داود":"🛡️","رواه أبو داود والترمذي":"🛡️🫖","رواه أبو داود وغيره":"🛡️➕","رواه الحاكم":"🔨","رواه أبو داود والنسائي":"🛡️👩","رواه النسائي":"👩","رواه البخاري وروى مسلم بعضه":"💨📿","رواه الترمذي وغيره":"🫖➕","رواه أبو داود والترمذي والنسائي":"🛡️🫖👩","رواه مالك":"👑","رواه أبو داود والترمذي والنسائي وغيره":"🛡️🫖👩➕","رواه البيهقي":"📚","رواه مسلم وروى البخاري بعضه مختصرا":"📿💨","رواه النسائي وابن خزيمة":"👩📚","رواه أبو داود والترمذي والحاكم":"🛡️🫖🔨","رواه ابن ماجه وغيره":"🌊➕","رواه أبو داود والترمذي وغيره":"🛡️🫖➕","رواه أبو داود والحاكم":"🛡️🔨","رواه أحمد والدارمي":"📚","رواه الترمذي والنسائي":"🫖👩","رواه الدارقطني وغيره":"📚➕","رواه النسائي والحاكم":"👩🔨","رواه بعضهم":"👥","رواه البخاري ومسلم":"💨📿","رواه مسلم والترمذي":"📿🫖","رواه ابن ماجه":"🌊","رواه البرقاني":"📚","رواه الدارقطني":"📚","رواه أبو داود والبرقاني":"🛡️📚","رواه مالك والترمذي":"👑🫖"};const tki=t=>TKI[t]||"📚";
+/* ٢٠٢٦-١٢-٢٨: بلا رموز للتخريجات + دمج ألوان التخريج المشترك */
+const TKDEF=[['البخاري','#b91c1c'],['مسلم','#15913d'],['الترمذي','#0b1f4d'],['أبو داود','#d97706'],['النسائي','#0e7490'],['الحاكم','#e5508f'],['مالك','#78350f']];
+const TKOTHER=/غير|ابن ماجه|أحمد|احمد|الدارمي|البيهقي|ابن خزيمة|الدارقطني|البرقاني|بعضهم/;
+function tkCols(t){t=String(t||'').replace(/[\u064B-\u065F\u0670\u0640]/g,'');
+ if(/متفق عليه/.test(t))return ['#9b30d9'];
+ const f=[];for(const [nm,c] of TKDEF){const p=t.indexOf(nm);if(p>=0)f.push([p,c])}
+ f.sort((a,b)=>a[0]-b[0]);const cols=f.map(x=>x[1]);
+ if(!cols.length)return ['#34312d'];
+ if(TKOTHER.test(t))cols.push('#8f8a84');
+ return cols}
+function tkGrad(t){const c=tkCols(t);if(c.length===1)return c[0];const n=c.length;return 'linear-gradient(90deg,'+c.map((x,i)=>x+' '+(i*100/n).toFixed(2)+'% '+((i+1)*100/n).toFixed(2)+'%').join(',')+')'}
+function tkBadge(t,base){const c=tkCols(t);if(c.length<2)return base;return 'color:#fff;background:'+tkGrad(t)+';border-color:rgba(255,255,255,.7);text-shadow:0 1px 2px rgba(0,0,0,.55)'}
+
 document.getElementById('sub').textContent=arn(D.B.length)+' بابًا · '+arn(Object.values(D.O).reduce((a,x)=>a+x.length,0))+' حديثًا';
 function opHtml(o){return '<div class="op"><span class="hn">'+arn(o[0])+'</span><span class="ot">'+esc(o[1])+'</span></div>'}
 function babHtml(b,f){
@@ -56,7 +69,7 @@ function babHtml(b,f){
     const k=tkc(t);let ss=D.O[b.i+'|'+t]||[];
     if(f&&!bmatch&&!strip(t).includes(f)){ss=ss.filter(o=>strip(o[1]).includes(f)||String(o[0])===f||arn(o[0])===f);if(!ss.length) return}
     any=true;
-    h+='<div class="sec"><div class="sh"><span class="tk" style="color:'+k[0]+';background:'+k[1]+';border-color:'+k[0]+'">'+tki(t)+' '+t+'</span><span class="cnt">('+arn(n)+' حديثًا)</span></div><div style="--tc:'+k[0]+';--tb:'+k[1]+'">'+ss.map(opHtml).join('')+'</div></div>';
+    h+='<div class="sec"><div class="sh"><span class="tk" style="'+tkBadge(t,'color:'+k[0]+';background:'+k[1]+';border-color:'+k[0])+'">'+t+'</span><span class="cnt">('+arn(n)+' حديثًا)</span></div><div style="--tc:'+k[0]+';--tb:'+k[1]+'">'+ss.map(opHtml).join('')+'</div></div>';
   });
   if(!any) return '';
   return h+'<div class="sec"><a class="go" href="ruwat.html#b'+b.i+'">افتح أحاديث هذا الباب ←</a></div></details>';

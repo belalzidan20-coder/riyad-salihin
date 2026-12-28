@@ -174,6 +174,25 @@ const save=()=>{try{localStorage.setItem('khAH_done',JSON.stringify(done))}catch
 const strip=s=>s.replace(/<[^>]+>/g,'').replace(/[\u064B-\u065F\u0670\u0640]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه');
 let total=0,ncl=0;D.forEach(s=>{total+=s.n;ncl+=s.cl.length});
 document.getElementById('st').textContent=AR(total)+' حديثًا · '+AR(D.length)+' تخريجات · '+AR(ncl)+' عنقودًا بأول كلمة';
+/* ٢٠٢٦-١٢-٢٨: دمج ألوان التخريجات المشتركة (بلا رموز) */
+const TKDEF=[['البخاري','#b91c1c'],['مسلم','#15913d'],['الترمذي','#0b1f4d'],['أبو داود','#d97706'],['النسائي','#0e7490'],['الحاكم','#e5508f'],['مالك','#78350f']];
+const TKOTHER=/غير|ابن ماجه|أحمد|احمد|الدارمي|البيهقي|ابن خزيمة|الدارقطني|البرقاني|بعضهم/;
+function tkCols(t){t=String(t||'').replace(/[\u064B-\u065F\u0670\u0640]/g,'');
+ if(/متفق عليه/.test(t))return ['#9b30d9'];
+ const f=[];for(const [nm,c] of TKDEF){const p=t.indexOf(nm);if(p>=0)f.push([p,c])}
+ f.sort((a,b)=>a[0]-b[0]);const cols=f.map(x=>x[1]);
+ if(!cols.length)return ['#34312d'];
+ if(TKOTHER.test(t))cols.push('#8f8a84');
+ return cols}
+function tkGrad(t){const c=tkCols(t);if(c.length===1)return c[0];const n=c.length;return 'linear-gradient(90deg,'+c.map((x,i)=>x+' '+(i*100/n).toFixed(2)+'% '+((i+1)*100/n).toFixed(2)+'%').join(',')+')'}
+function tkPie(x,y,r,cols,id){const X=x.toFixed(1),Y=y.toFixed(1),R=r.toFixed(1);
+ if(cols.length===1)return '<circle cx="'+X+'" cy="'+Y+'" r="'+R+'" fill="'+cols[0]+'"/>';
+ const n=cols.length;let s='<clipPath id="'+id+'"><circle cx="'+X+'" cy="'+Y+'" r="'+R+'"/></clipPath><g clip-path="url(#'+id+')">';
+ for(let k=0;k<n;k++){const a0=-Math.PI/2+k*2*Math.PI/n,a1=-Math.PI/2+(k+1)*2*Math.PI/n;
+  const x0=(x+r*Math.cos(a0)).toFixed(1),y0=(y+r*Math.sin(a0)).toFixed(1),x1=(x+r*Math.cos(a1)).toFixed(1),y1=(y+r*Math.sin(a1)).toFixed(1);
+  s+='<path d="M'+X+','+Y+' L'+x0+','+y0+' A'+R+','+R+' 0 0 1 '+x1+','+y1+' Z" fill="'+cols[k]+'"/>'}
+ return s+'</g>'}
+const TKSH=' style="paint-order:stroke fill;stroke:rgba(0,0,0,.5);stroke-width:2.4px;stroke-linejoin:round"';
 /* ---- overview radial map ---- */
 (function(){
  const W=400,H=400,cx=200,cy=200,R=138,N=D.length;let g='';
@@ -184,10 +203,9 @@ document.getElementById('st').textContent=AR(total)+' حديثًا · '+AR(D.len
  g+=`<circle cx="${cx}" cy="${cy}" r="62" fill="#26292e"/><circle cx="${cx}" cy="${cy}" r="55" fill="none" stroke="#d5d8dc" stroke-width="2" stroke-dasharray="3 4"/>`;
  g+=`<text x="${cx}" y="${cy-4}" text-anchor="middle" fill="#fff" font-size="25" font-weight="700" font-family="AmiriR">أبو هريرة</text><text x="${cx}" y="${cy+24}" text-anchor="middle" fill="#d5d8dc" font-size="16" font-family="AmiriR">${AR(total)} حديثًا</text>`;
  nodes.forEach(n=>{const lab=SHORT(n.s.t);const fs=n.r>40?16:n.r>30?12.5:10.5;const parts=lab.length>11?lab.split(' و'):[lab];
-  g+=`<g class="sn" data-i="${n.i}"><circle cx="${n.x.toFixed(1)}" cy="${n.y.toFixed(1)}" r="${n.r.toFixed(1)}" fill="${n.s.c}" stroke="${n.s.hl}" stroke-width="3"/>`;
-  const ico=Array.from(n.s.i).filter(ch=>ch!=='\uFE0F'&&ch!=='\u200D').length,pw=ico*17+12,dd=n.r+13+(pw/2)*Math.abs(Math.cos(n.a))*0.9,bx=n.x+dd*Math.cos(n.a),by=n.y+dd*Math.sin(n.a);g+=`<rect x="${(bx-pw/2).toFixed(1)}" y="${(by-13).toFixed(1)}" width="${pw}" height="26" rx="13" fill="#fff" stroke="${n.s.c}" stroke-width="2.5"/><text x="${bx.toFixed(1)}" y="${(by+6).toFixed(1)}" text-anchor="middle" font-size="16" class="tki">${n.s.i}</text>`;
-  parts.forEach((p,j)=>{g+=`<text x="${n.x.toFixed(1)}" y="${(n.y-4-(parts.length-1)*fs*0.55+j*fs*1.1).toFixed(1)}" text-anchor="middle" fill="#fff" font-size="${fs}" font-weight="700" font-family="AmiriR">${j?'و'+p:p}</text>`});
-  g+=`<text x="${n.x.toFixed(1)}" y="${(n.y+fs*0.6+6+(parts.length-1)*fs*0.55).toFixed(1)}" text-anchor="middle" fill="${n.s.hl}" font-size="${fs}" font-weight="700" font-family="AmiriR">${AR(n.s.n)}</text></g>`});
+  const cols=tkCols(n.s.t),split=cols.length>1;g+=`<g class="sn" data-i="${n.i}">`+tkPie(n.x,n.y,n.r,cols,'tkc1_'+n.i)+`<circle cx="${n.x.toFixed(1)}" cy="${n.y.toFixed(1)}" r="${n.r.toFixed(1)}" fill="none" stroke="${split?'rgba(255,255,255,.9)':n.s.hl}" stroke-width="${split?2.5:3}"/>`;
+  parts.forEach((p,j)=>{g+=`<text x="${n.x.toFixed(1)}" y="${(n.y-4-(parts.length-1)*fs*0.55+j*fs*1.1).toFixed(1)}" text-anchor="middle" fill="#fff" font-size="${fs}" font-weight="700" font-family="AmiriR"${split?TKSH:''}>${j?'و'+p:p}</text>`});
+  g+=`<text x="${n.x.toFixed(1)}" y="${(n.y+fs*0.6+6+(parts.length-1)*fs*0.55).toFixed(1)}" text-anchor="middle" fill="${split?'#fff':n.s.hl}" font-size="${fs}" font-weight="700" font-family="AmiriR"${split?TKSH:''}>${AR(n.s.n)}</text></g>`});
  const leg=[...new Map(D.flatMap(s=>s.cl).map(c=>[c.id,c])).values()].map(c=>c.e+' '+c.name).join(' · ');
  document.getElementById('ov').innerHTML=`<svg viewBox="-30 -30 ${W+60} ${H+60}" role="img" aria-label="خريطة التخريجات">${g}</svg><div class="lg">اضغط على تخريج للانتقال إليه. العناقيد بأول كلمة:<br>${leg}</div>`;
  document.querySelectorAll('.sn').forEach(e=>e.addEventListener('click',()=>{const s=document.getElementById('s'+e.dataset.i);s.classList.remove('cl0');s.scrollIntoView({behavior:'smooth'})}));
@@ -203,13 +221,13 @@ function jumpTo(n){const q=document.getElementById('q');if(q.value){q.value='';q
 /* ---- tree ---- */
 const tree=document.getElementById('tree');let html='';const ALL=[];
 D.forEach((s,i)=>{
- html+=`<section class="sec" id="s${i}" style="--sc:${s.c};--sbg:${s.bg}"><div class="sh" style="background:${s.c}"><span class="ic">${AR(s.n)}</span><h2><span class="tki">${s.i}</span> ${s.t}<small>${AR(s.cl.length)} عناقيد · ${s.cl.map(c=>c.e).join(' ')}</small></h2><span class="ch">▾</span></div><div class="sb">`;
+ html+=`<section class="sec" id="s${i}" style="--sc:${s.c};--sbg:${s.bg}"><div class="sh" style="background:${tkGrad(s.t)}"><span class="ic">${AR(s.n)}</span><h2>${s.t}<small>${AR(s.cl.length)} عناقيد · ${s.cl.map(c=>c.e).join(' ')}</small></h2><span class="ch">▾</span></div><div class="sb">`;
  if(s.cl.length>2) html+=`<div class="chips">`+s.cl.map((c,j)=>`<span class="chip" style="border-color:${s.c};color:${s.c}" data-j="s${i}c${j}">${c.e} ${c.name.replace(/[«»]/g,'')} ${AR(c.L.length)}</span>`).join('')+`</div>`;
  html+=`<div class="cls">`;
  s.cl.forEach((c,j)=>{
   html+=`<div class="cl" id="s${i}c${j}"><div class="ch2"><span class="em">${c.e}</span><span class="nm"><b>${c.name}</b><i>${c.hook}</i></span><span class="dn" data-dn></span><span class="cnt">${AR(c.L.length)}</span></div><div class="lv">`;
   c.L.forEach(h=>{ALL.push({h,s,c});
-   html+=`<div class="lf${done[h.n]?' dn':''}" data-n="${h.n}"><div class="row"><span class="no">${AR(h.q)}</span><span class="o">${h.o}${h.m===0?'':'…'}</span><span class="hid">${c.e} • • • اضغط</span><span class="og">(${AR(h.n)})</span><button class="ok" aria-label="حفظته">✓</button></div>${cfH(h,true)}<div class="rest"><span class="pre">${h.p}</span><b>${h.o}</b> ${h.r}<br><span class="tk" style="background:${s.c}">${s.t}</span></div></div>`});
+   html+=`<div class="lf${done[h.n]?' dn':''}" data-n="${h.n}"><div class="row"><span class="no">${AR(h.q)}</span><span class="o">${h.o}${h.m===0?'':'…'}</span><span class="hid">${c.e} • • • اضغط</span><span class="og">(${AR(h.n)})</span><button class="ok" aria-label="حفظته">✓</button></div>${cfH(h,true)}<div class="rest"><span class="pre">${h.p}</span><b>${h.o}</b> ${h.r}<br><span class="tk" style="background:${tkGrad(s.t)}">${s.t}</span></div></div>`});
   html+=`</div></div>`});
  html+=`</div></div></section>`;
 });
@@ -249,7 +267,7 @@ const fc=document.getElementById('fc');let cur=null;
 function nextCard(){cur=ALL[Math.floor(Math.random()*ALL.length)];fc.classList.remove('rv');
  document.getElementById('fcm').textContent='أكمل الحديث، واذكر تخريجه ورقمه';
  document.getElementById('fcq').innerHTML=cur.h.o+(cur.h.m===0?'':'…');
- document.getElementById('fca').innerHTML=`<span class="tkb" style="background:${cur.s.c}">${cur.s.i} ${cur.s.t}</span> &nbsp; ${cur.c.e} ${cur.c.name} &nbsp; <b>رقم ${AR(cur.h.q)}</b> (${AR(cur.h.n)})<br><span style="color:#7b7466;font-size:16px">${cur.h.p}</span><b>${cur.h.o}</b> ${cur.h.r}${cfH(cur.h,false)}`;}
+ document.getElementById('fca').innerHTML=`<span class="tkb" style="background:${tkGrad(cur.s.t)}">${cur.s.t}</span> &nbsp; ${cur.c.e} ${cur.c.name} &nbsp; <b>رقم ${AR(cur.h.q)}</b> (${AR(cur.h.n)})<br><span style="color:#7b7466;font-size:16px">${cur.h.p}</span><b>${cur.h.o}</b> ${cur.h.r}${cfH(cur.h,false)}`;}
 document.getElementById('bCard').onclick=()=>{nextCard();fc.classList.add('on')};
 document.getElementById('fcR').onclick=()=>fc.classList.add('rv');
 document.getElementById('fcN').onclick=nextCard;

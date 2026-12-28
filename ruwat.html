@@ -83,6 +83,19 @@ const TKN={"متفق عليه":"#9b30d9","رواه البخاري":"#b91c1c","ر
 const TKG=new Set(["رواه أبو داود والترمذي","رواه أبو داود والترمذي والحاكم","رواه أبو داود والترمذي والنسائي","رواه أبو داود والترمذي والنسائي وغيره","رواه أبو داود والترمذي وغيره","رواه أبو داود والحاكم","رواه أبو داود والنسائي","رواه أبو داود وغيره","رواه البخاري وروى مسلم بعضه","رواه الترمذي والنسائي","رواه الترمذي وغيره","رواه النسائي والحاكم","رواه مسلم وروى البخاري بعضه مختصرا"]);
 const TKI={"متفق عليه":"🤝","رواه مسلم":"📿","رواه البخاري":"💨","رواه الترمذي":"🫖","رواه أبو داود":"🛡️","رواه أبو داود والترمذي":"🛡️🫖","رواه أبو داود وغيره":"🛡️➕","رواه الحاكم":"🔨","رواه أبو داود والنسائي":"🛡️👩","رواه النسائي":"👩","رواه البخاري وروى مسلم بعضه":"💨📿","رواه الترمذي وغيره":"🫖➕","رواه أبو داود والترمذي والنسائي":"🛡️🫖👩","رواه مالك":"👑","رواه أبو داود والترمذي والنسائي وغيره":"🛡️🫖👩➕","رواه البيهقي":"📚","رواه مسلم وروى البخاري بعضه مختصرا":"📿💨","رواه النسائي وابن خزيمة":"👩📚","رواه أبو داود والترمذي والحاكم":"🛡️🫖🔨","رواه ابن ماجه وغيره":"🌊➕","رواه أبو داود والترمذي وغيره":"🛡️🫖➕","رواه أبو داود والحاكم":"🛡️🔨","رواه أحمد والدارمي":"📚","رواه الترمذي والنسائي":"🫖👩","رواه الدارقطني وغيره":"📚➕","رواه النسائي والحاكم":"👩🔨","رواه بعضهم":"👥","رواه البخاري ومسلم":"💨📿","رواه مسلم والترمذي":"📿🫖","رواه ابن ماجه":"🌊","رواه البرقاني":"📚","رواه الدارقطني":"📚","رواه أبو داود والبرقاني":"🛡️📚","رواه مالك والترمذي":"👑🫖"};
 const tki=t=>TKI[t]||"📚";
+/* ٢٠٢٦-١٢-٢٨: بلا رموز للتخريجات + دمج ألوان التخريج المشترك */
+const TKDEF=[['البخاري','#b91c1c'],['مسلم','#15913d'],['الترمذي','#0b1f4d'],['أبو داود','#d97706'],['النسائي','#0e7490'],['الحاكم','#e5508f'],['مالك','#78350f']];
+const TKOTHER=/غير|ابن ماجه|أحمد|احمد|الدارمي|البيهقي|ابن خزيمة|الدارقطني|البرقاني|بعضهم/;
+function tkCols(t){t=String(t||'').replace(/[\u064B-\u065F\u0670\u0640]/g,'');
+ if(/متفق عليه/.test(t))return ['#9b30d9'];
+ const f=[];for(const [nm,c] of TKDEF){const p=t.indexOf(nm);if(p>=0)f.push([p,c])}
+ f.sort((a,b)=>a[0]-b[0]);const cols=f.map(x=>x[1]);
+ if(!cols.length)return ['#34312d'];
+ if(TKOTHER.test(t))cols.push('#8f8a84');
+ return cols}
+function tkGrad(t){const c=tkCols(t);if(c.length===1)return c[0];const n=c.length;return 'linear-gradient(90deg,'+c.map((x,i)=>x+' '+(i*100/n).toFixed(2)+'% '+((i+1)*100/n).toFixed(2)+'%').join(',')+')'}
+function tkBadge(t,base){const c=tkCols(t);if(c.length<2)return base;return 'color:#fff;background:'+tkGrad(t)+';border-color:rgba(255,255,255,.7);text-shadow:0 1px 2px rgba(0,0,0,.55)'}
+
 const HLN={"#86198f":"#eaa8f0","#b45f06":"#fccd9c","#0e7490":"#a2e4f6","#be123c":"#f6a2b6","#16a34a":"#a5f3c2","#311b92":"#b6a9ef","#ca8a04":"#fddd9b","#44403c":"#e8ccb0","#d946ef":"#eca1f7","#4d7c0f":"#d2f4a4","#880e4f":"#f5a3cf","#01579b":"#9ad2fe","#e4572e":"#f3b6a5","#0b5345":"#a5f3e4","#6d28d9":"#c4a8f0","#78350f":"#f4c1a4","#0d9488":"#a1f7ef","#1e293b":"#b0c5e8","#ec4899":"#f5a3cb","#365314":"#ceebad","#7f1d1d":"#ecacac","#3b82f6":"#9dc1fb","#7a5c00":"#ffe699","#f43f5e":"#f99fae","#047857":"#9cfce1","#8b5cf6":"#ba9efa","#5d4037":"#e8bdb0"};
 const HLT={"متفق عليه":"#abbced","رواه مسلم":"#a7f1c3","رواه البخاري":"#f1a7a7","رواه الترمذي":"#fabd9e","رواه أبو داود":"#c1a2f6","رواه أبو داود والترمذي":"#9de9fb","رواه أبو داود وغيره":"#f0a8c8","رواه الحاكم":"#d4f7a1","رواه أبو داود والنسائي":"#b0c7e8","رواه النسائي":"#f0e8a8","رواه البخاري وروى مسلم بعضه":"#a2bcf6","رواه الترمذي وغيره":"#fbd49d","رواه أبو داود والترمذي والنسائي":"#fccf9c","رواه مالك":"#f9b99f","رواه أبو داود والترمذي والنسائي وغيره":"#9cfcde","رواه البيهقي":"#99fbff","رواه مسلم وروى البخاري بعضه مختصرا":"#9adcfe","رواه النسائي وابن خزيمة":"#a5f3ed","رواه أبو داود والترمذي والحاكم":"#f5cea3","رواه ابن ماجه وغيره":"#abedc4","رواه أبو داود والترمذي وغيره":"#e8a9ef","رواه أبو داود والحاكم":"#a9deef","رواه أحمد والدارمي":"#f2a6a6","رواه الترمذي والنسائي":"#f4b8a4","رواه الدارقطني وغيره":"#f4a4c5","رواه النسائي والحاكم":"#a5b9f3","رواه بعضهم":"#c0e8b0","رواه البخاري ومسلم":"#cfaaee","رواه مسلم والترمذي":"#f3a5b6","رواه ابن ماجه":"#9bdafd","رواه البرقاني":"#a1a3f7","رواه الدارقطني":"#b0c8e8","رواه أبو داود والبرقاني":"#eaa7f1","رواه مالك والترمذي":"#f5a3ba"};
 const hln=c=>HLN[c]||"#A9E6CB";
@@ -117,7 +130,7 @@ function hHtml(n,showK,showWho,lab){
   const tag=lab?'<span class="hitlab '+lab.cls+'">'+lab.t+'</span>':'';
   const dl=DUPOF[n]||[], rep=dl.length?'، وتكرر برقم '+dl.map(arn).join('، '):'';
   const apx=(APXOF[n]||[]).map(a=>'<div class="apx">'+esc(a[1])+' <span class="orig">(رقمه في الأصل: '+arn(a[0])+')</span></div>').join('');
-  return '<div class="h" id="h'+n+'" style="--nc:'+nc+'"><span class="hn">'+arn(SEQ[n]||n)+'</span>'+nm+tag+body+' <span class="orig'+(dl.length?' rp':'')+'">(رقمه في الأصل: '+arn(n)+rep+')</span>'+(showK?' <span class="hk tk" style="color:'+c[0]+';background:'+c[1]+';border-color:'+c[0]+(TKG.has(k)?';border-style:dashed':'')+'">'+tki(k)+' '+k+'</span>':'')+apx+'</div>';
+  return '<div class="h" id="h'+n+'" style="--nc:'+nc+'"><span class="hn">'+arn(SEQ[n]||n)+'</span>'+nm+tag+body+' <span class="orig'+(dl.length?' rp':'')+'">(رقمه في الأصل: '+arn(n)+rep+')</span>'+(showK?' <span class="hk tk" style="'+tkBadge(k,'color:'+c[0]+';background:'+c[1]+';border-color:'+c[0])+(TKG.has(k)?';border-style:dashed':'')+'">'+k+'</span>':'')+apx+'</div>';
 }
 function memoHtml(sents,c,th){
   return '<div class="memos" style="--tc:'+c[0]+';--tb:'+c[1]+';--th:'+th+'">'+sents.map(s=>{
@@ -142,7 +155,7 @@ function memoPrev(sents){
 function secsHtml(b){
   return '<a class="jl" href="jumal.html#b'+b.i+'">بدايات أحاديث هذا الباب ←</a>'+b.s.map(([t,hs],si)=>{
     const c=tkc(t);
-        return '<details class="sec" id="s'+b.i+'-'+si+'"><summary class="sh"><span class="tk" style="color:'+c[0]+';background:'+c[1]+';border-color:'+c[0]+'55'+(TKG.has(t)?';border-style:dashed':'')+'">'+tki(t)+' '+t+'</span><span class="n">('+arn(hs.length)+')</span><button type="button" class="samma" data-bab="'+b.i+'" data-sec="'+t+'">سمّع هذا القسم</button>'+'</summary><div class="hs">'+hs.map(n=>hHtml(n,false,!!b.g)).join('')+'</div></details>';
+        return '<details class="sec" id="s'+b.i+'-'+si+'"><summary class="sh"><span class="tk" style="'+tkBadge(t,'color:'+c[0]+';background:'+c[1]+';border-color:'+c[0]+'55')+(TKG.has(t)?';border-style:dashed':'')+'">'+t+'</span><span class="n">('+arn(hs.length)+')</span><button type="button" class="samma" data-bab="'+b.i+'" data-sec="'+t+'">سمّع هذا القسم</button>'+'</summary><div class="hs">'+hs.map(n=>hHtml(n,false,!!b.g)).join('')+'</div></details>';
   }).join('');
 }
 function fillSecs(d,b,openSet){
