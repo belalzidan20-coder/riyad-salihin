@@ -55,12 +55,20 @@ main{padding:10px 10px 0;max-width:760px;margin:0 auto}
 .cl.op .lv{display:block}
 .lv::before{content:"";position:absolute;right:-12px;top:0;bottom:18px;border-right:2px dotted var(--sc)}
 /* مجموعات فرعية داخل العنقود */
-.sg{position:relative;display:flex;align-items:baseline;gap:6px;margin:10px 0 4px;padding:1px 10px 2px;border-right:3px solid var(--sc);border-radius:0 9px 9px 0;background:color-mix(in srgb,var(--sc) 8%,#fff);color:var(--ink);font-weight:700;font-size:16.5px;line-height:1.75}
+.sg{position:relative;display:flex;align-items:baseline;gap:6px;margin:10px 0 4px;padding:1px 10px 2px;border-right:3px solid var(--sc);border-radius:0 9px 9px 0;background:color-mix(in srgb,var(--sc) 8%,#fff);color:var(--ink);font-weight:700;font-size:16.5px;line-height:1.75;cursor:pointer;user-select:none}
+.sg .sga{flex:0 0 auto;display:inline-block;min-width:1em;color:var(--ink);font-size:14px;line-height:1;transition:transform .2s ease}
+.sg.closed .sga{transform:none}
+.sgb{display:grid;grid-template-rows:1fr;transition:grid-template-rows .28s ease,opacity .22s ease;opacity:1}
+.sgb>.sgi{overflow:hidden;min-height:0}
+.sg.closed+.sgb{grid-template-rows:0fr;opacity:0}
+.sgb.fx{display:none}
 .sg .sgn{color:var(--ink)}
 .sg .sgc{color:var(--ink);font-weight:400;font-size:14px;opacity:.8}
 .sg::before{content:"";position:absolute;right:-12px;top:50%;width:10px;border-top:2px dotted var(--sc)}
 .sg.fx{display:none}
-body.pr .sg{break-inside:avoid;break-after:avoid;font-size:13px;margin:4px 0 2px;padding:0 6px}
+body.pr .sg{break-inside:avoid;break-after:avoid;font-size:13px;margin:4px 0 2px;padding:0 6px;cursor:default}
+body.pr .sg .sga{display:none}
+body.pr .sg.closed+.sgb{grid-template-rows:1fr;opacity:1}
 body.pr .sg::before{display:none}
 /* leaves */
 .lf{position:relative;margin:6px 0;padding:6px 8px;border-radius:12px;background:#fdfcf8;border:1px solid #ece5d4;cursor:pointer}
@@ -237,6 +245,7 @@ document.getElementById('bCf').textContent='⚠️ التشابهات ('+AR(cfCo
 function jumpTo(n){if(!document.querySelector('.lf[data-n="'+n+'"]')){for(const k in ALLB){if(ALLB[k].some(s=>s.cl.some(c=>c.L.some(h=>h.n==n)))){showBab(+k,false);break}}}const q=document.getElementById('q');if(q.value){q.value='';q.dispatchEvent(new Event('input'))}
  const lf=document.querySelector('.lf[data-n="'+n+'"]');if(!lf)return;
  lf.closest('.sec').classList.remove('cl0');lf.closest('.cl').classList.add('op');
+ const sgb=lf.closest('.sgb');if(sgb&&sgb.previousElementSibling&&sgb.previousElementSibling.classList.contains('sg')){sgb.previousElementSibling.classList.remove('closed');sgb.previousElementSibling.setAttribute('aria-expanded','true');const ar=sgb.previousElementSibling.querySelector('.sga');if(ar)ar.textContent='▾'}
  lf.scrollIntoView({behavior:'smooth',block:'center'});lf.classList.remove('flash');void lf.offsetWidth;lf.classList.add('flash');setTimeout(()=>lf.classList.remove('flash'),2100)}
 /* ---- tree ---- */
 const tree=document.getElementById('tree');let html='';const ALL=[];
@@ -249,8 +258,9 @@ D.forEach((s,i)=>{
   html+=`<div class="cl" id="s${i}c${j}"><div class="ch2"><span class="em">${c.e}</span><span class="nm"><b>${c.name}</b><i>${c.hook}</i></span><span class="dn" data-dn></span><span class="cnt">${AR(c.L.length)}</span></div><div class="lv">`;
   const multi=new Set(c.L.map(h=>h.g||'')).size>1;let pg=null;
   c.L.forEach(h=>{ALL.push({h,s,c});
-   if(multi&&h.g&&h.g!==pg){pg=h.g;const gn=c.L.filter(x=>x.g===h.g).length;html+=`<div class="sg"><span class="sgn">${h.g}</span><span class="sgc">· ${AR(gn)}</span></div>`}
+   if(multi&&h.g&&h.g!==pg){if(pg!==null)html+=`</div></div>`;pg=h.g;const gn=c.L.filter(x=>x.g===h.g).length;html+=`<div class="sg" role="button" tabindex="0" aria-expanded="true"><span class="sga" aria-hidden="true">▾</span><span class="sgn">${h.g}</span><span class="sgc">· ${AR(gn)}</span></div><div class="sgb"><div class="sgi">`}
    html+=`<div class="lf${done[h.n]?' dn':''}" data-n="${h.n}"><div class="row"><span class="no">${AR(h.k)}</span><span class="o">${h.o}${h.m===0?'':'…'}</span><span class="hid">${c.e} • • • اضغط</span><span class="og">(${AR(h.n)})</span><button class="ok" aria-label="حفظته">✓</button></div>${h.w?`<div class="wh">الراوي: ${h.w}</div>`:''}${cfH(h,true)}<div class="rest"><span class="pre">${h.p}</span><b>${h.o}</b> ${h.r}<br><span class="tk" style="background:${tkGrad(s.t)}">${s.t}</span></div></div>`});
+  if(pg!==null)html+=`</div></div>`;
   html+=`</div></div>`});
  html+=`</div></div></section>`;
 });
@@ -261,15 +271,17 @@ tree.addEventListener('click',e=>{
  const ok=e.target.closest('.ok');if(ok){const lf=ok.closest('.lf'),n=lf.dataset.n;if(done[n])delete done[n];else done[n]=1;lf.classList.toggle('dn',!!done[n]);save();upd();return}
  const chip=e.target.closest('.chip');if(chip){const c=document.getElementById(chip.dataset.j);c.classList.add('op');c.scrollIntoView({behavior:'smooth',block:'start'});return}
  const sh=e.target.closest('.sh');if(sh){sh.parentNode.classList.toggle('cl0');return}
+ const sg=e.target.closest('.sg');if(sg){const closed=sg.classList.toggle('closed');sg.setAttribute('aria-expanded',closed?'false':'true');const ar=sg.querySelector('.sga');if(ar)ar.textContent=closed?'▸':'▾';return}
  const ch=e.target.closest('.ch2');if(ch){ch.parentNode.classList.toggle('op');return}
  const lf=e.target.closest('.lf');if(lf){
   if(document.body.classList.contains('test')&&!lf.classList.contains('so')){lf.classList.add('so');return}
   lf.classList.toggle('sr');if(!lf.classList.contains('sr'))lf.classList.remove('so');}
 });
+tree.addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const sg=e.target.closest('.sg');if(!sg)return;e.preventDefault();const closed=sg.classList.toggle('closed');sg.setAttribute('aria-expanded',closed?'false':'true');const ar=sg.querySelector('.sga');if(ar)ar.textContent=closed?'▸':'▾'});
 const bRev=document.getElementById('bRev'),bTest=document.getElementById('bTest'),bAll=document.getElementById('bAll');
 bRev.onclick=()=>{document.body.classList.remove('test');bRev.classList.add('on');bTest.classList.remove('on')};
 bTest.onclick=()=>{document.body.classList.add('test');document.querySelectorAll('.lf').forEach(l=>l.classList.remove('so','sr'));bTest.classList.add('on');bRev.classList.remove('on')};
-let allOpen=false;bAll.onclick=()=>{allOpen=!allOpen;document.querySelectorAll('.cl').forEach(c=>c.classList.toggle('op',allOpen));document.querySelectorAll('.sec').forEach(s=>s.classList.remove('cl0'));bAll.textContent=allOpen?'⇕ طيّ الكل':'⇕ فتح الكل'};
+let allOpen=false;bAll.onclick=()=>{allOpen=!allOpen;document.querySelectorAll('.cl').forEach(c=>c.classList.toggle('op',allOpen));document.querySelectorAll('.sec').forEach(s=>s.classList.remove('cl0'));if(allOpen)document.querySelectorAll('.sg').forEach(g=>{g.classList.remove('closed');g.setAttribute('aria-expanded','true');const ar=g.querySelector('.sga');if(ar)ar.textContent='▾'});bAll.textContent=allOpen?'⇕ طيّ الكل':'⇕ فتح الكل'};
 /* الروابط البصرية ملغاة مؤقتًا ومحفوظة جانبًا في backups/mnemonics_saved_aside */
 /* تنبيهات التشابه: إظهار/إخفاء (مفعّلة افتراضيًا، ويُحفظ الاختيار) */
 const bCf=document.getElementById('bCf');
@@ -284,7 +296,8 @@ document.getElementById('q').addEventListener('input',e=>{const v=strip(e.target
  document.querySelectorAll('.cl').forEach(c=>{const any=c.querySelectorAll('.lf:not(.fx)').length;c.style.display=(v&&!any)?'none':'';if(v)c.classList.toggle('op',!!any)});
  document.querySelectorAll('.sec').forEach(s=>{const any=s.querySelectorAll('.lf:not(.fx)').length;s.style.display=(v&&!any)?'none':'';if(v&&any)s.classList.remove('cl0')});
  if(!v)document.querySelectorAll('.cl').forEach(c=>c.classList.remove('op'));
- document.querySelectorAll('.sg').forEach(g=>{let n=g.nextElementSibling,any=false;while(n&&!n.classList.contains('sg')){if(n.classList.contains('lf')&&!n.classList.contains('fx'))any=true;n=n.nextElementSibling}g.classList.toggle('fx',!!v&&!any)});
+ document.body.classList.toggle('searching',!!v);
+ document.querySelectorAll('.sg').forEach(g=>{const box=g.nextElementSibling;const any=box?[...box.querySelectorAll('.lf')].some(l=>!l.classList.contains('fx')):false;g.classList.toggle('fx',!!v&&!any);if(box&&box.classList.contains('sgb'))box.classList.toggle('fx',!!v&&!any);if(v&&any){g.classList.remove('closed');g.setAttribute('aria-expanded','true');const ar=g.querySelector('.sga');if(ar)ar.textContent='▾'}});
 });
 /* flashcard */
 const fc=document.getElementById('fc');let cur=null;
