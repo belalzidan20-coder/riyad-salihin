@@ -14,9 +14,11 @@
       return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c];
     });
   }
+  var mapTkColors = {};
   function tkc(t) {
-    if (!play) return ["#5c5348", "#efeeea"];
-    return play.tkc[t] || play.tkdef || ["#5c5348", "#efeeea"];
+    if (play && play.tkc && play.tkc[t]) return play.tkc[t];
+    if (mapTkColors[t]) return mapTkColors[t];
+    return (play && play.tkdef) || ["#5c5348", "#efeeea"];
   }
   function goToN(n) {
     var go = window.__tarteelGo;
@@ -55,82 +57,100 @@
     return null;
   }
 var syncInstalled = false;
-  /* ترتيب التسميع حسب خريطة العناقيد — قراءة فقط من بياناتها.
-     تبقى الأحاديث المدمجة في الخريطة ضمن التسميع، وتأتي مباشرة بعد الحديث الذي يجمعها. */
+  /* ترتيب التسميع والقائمة حسب خريطة العناقيد — قراءة فقط من khareeta-all.json (المصدر المعتمد للعدد والترتيب والمجموعات). */
   var mapCards = {}, mapMerged = {}, mapSections = {}, mapLoaded = false, pickerMap = null;
   function plainMap(v) {
     var t = document.createElement("template");
     t.innerHTML = String(v == null ? "" : v).replace(/<br[^>]*>/gi, " ");
     return t.content.textContent || "";
   }
+  function isMapRuwat(b) { return b && !Array.isArray(b) && b.mode === "ruwat"; }
+  function collectMerged(h) {
+    var out = [], seen = {};
+    (h.includes || []).forEach(function (m) {
+      var k = String(+m);
+      if (!seen[k]) { seen[k] = 1; out.push(+m); }
+    });
+    (h.variants || []).forEach(function (v) {
+      if (v && v.n != null) {
+        var k = String(+v.n);
+        if (!seen[k]) { seen[k] = 1; out.push(+v.n); }
+      }
+    });
+    return out;
+  }
   function applyMapOrder(j) {
     if (!j || !j.babs || !play) throw new Error("map data unavailable");
     pickerMap = j;
-    mapCards = {}; mapMerged = {}; mapSections = {};
-    var ranks = {}, positions = {};
-    Object.keys(j.babs).sort(function (a, b) { return +a - +b; }).forEach(function (bk) {
-      var b = j.babs[bk], order = 0;
-      var secs = isMapRuwat(b) ? b.nr.reduce(function (a, nr) { return a.concat(nr.s); }, []) : b;
-      ranks[bk] = {}; positions[bk] = {};
-      secs.forEach(function (sec) {
-        var hs = sec.cl ? sec.cl.reduce(function (a, c) { return a.concat(c.L); }, []) : (sec.L || []);
-        hs.forEach(function (h) {
-          var n = String(h.n), rank = order++;
-          if (!mapCards[n]) mapCards[n] = { h: h, bab: +bk, tk: sec.t };
-          var sk = (+bk) + "|" + sec.t + "|" + n;
-          if (!mapSections[sk]) mapSections[sk] = h;
-          var tk = sec.t;
-          if (!ranks[bk][tk]) ranks[bk][tk] = {};
-          if (ranks[bk][tk][n] == null) ranks[bk][tk][n] = rank;
-          var merged = (h.includes || []).map(String);
-          (h.variants || []).forEach(function (v) { if (v && v.n != null) merged.push(String(v.n)); });
-          merged.forEach(function (m, mi) {
-            if (!mapMerged[m]) mapMerged[m] = h;
-            if (ranks[bk][tk][m] == null) ranks[bk][tk][m] = rank + (mi + 1) / 1000;
+    mapCards = {}; mapMerged = {}; mapSections = {}; mapTkColors = {};
+    pickerIndex = null; pickerCache = {};
+
+    play.babs.forEach(function (b) {
+      var mb = j.babs[String(b.i)];
+      if (!mb) return;
+      if (isMapRuwat(mb)) {
+        var origOrder = b.s.map(function (s) { return s.t; });
+        var byTk = {}, tkOrder = [];
+        mb.nr.forEach(function (nr, ni) {
+          var nrName = plainMap(nr.name);
+          (nr.s || []).forEach(function (s) {
+            if (!byTk[s.t]) {
+              byTk[s.t] = { t: s.t, hs: [], cards: [], nrGroups: [], c: s.c, bg: s.bg };
+              tkOrder.push(s.t);
+              if (s.c && s.bg && !mapTkColors[s.t]) mapTkColors[s.t] = [s.c, s.bg];
+            }
+            var secObj = byTk[s.t];
+            var grp = { key: String(ni), name: nrName, items: [] };
+            (s.L || []).forEach(function (h) {
+              var n = +h.n, idx = secObj.hs.length;
+              var merged = collectMerged(h);
+              secObj.hs.push(n);
+              var card = { n: n, i: idx, uid: String(h.uid || h.n), h: h, nr: nrName, ni: ni, merged: merged };
+              secObj.cards.push(card);
+              grp.items.push(card);
+              var sk = b.i + "|" + s.t + "|" + n;
+              if (!mapSections[sk]) mapSections[sk] = h;
+              if (!mapCards[String(n)]) mapCards[String(n)] = { h: h, bab: b.i, tk: s.t };
+              merged.forEach(function (m) {
+                if (!mapMerged[String(m)]) mapMerged[String(m)] = { host: h, bab: b.i, tk: s.t };
+              });
+            });
+            if (grp.items.length) secObj.nrGroups.push(grp);
           });
         });
-      });
-    });
-    var elsewhere = {};
-    Object.keys(ranks).forEach(function (bk) {
-      Object.keys(ranks[bk]).forEach(function (tk) {
-        Object.keys(ranks[bk][tk]).forEach(function (n) {
-          if (!elsewhere[n]) elsewhere[n] = [];
-          elsewhere[n].push({ bk: bk, tk: tk, rank: ranks[bk][tk][n] });
-        });
-      });
-    });
-    play.babs.forEach(function (b) {
-      var br = ranks[String(b.i)]; if (!br) return;
-      b.s.forEach(function (sec) {
-        var rr = Object.assign({}, br[sec.t] || {});
-        sec.hs.forEach(function (n) {
-          if (rr[String(n)] != null) return;
-          var locs = elsewhere[String(n)] || [];
-          for (var li = 0; li < locs.length; li++) {
-            var loc = locs[li], other = ranks[loc.bk][loc.tk];
-            var next = null, prev = null;
-            sec.hs.forEach(function (m) {
-              var om = other[String(m)];
-              if (om == null || rr[String(m)] == null || String(m) === String(n)) return;
-              if (om > loc.rank) {
-                if (!next || om < next.o) next = { o: om, r: rr[String(m)] };
-              } else if (om < loc.rank) {
-                if (!prev || om > prev.o) prev = { o: om, r: rr[String(m)] };
-              }
+        var ordered = [];
+        origOrder.forEach(function (t) { if (byTk[t]) { ordered.push(byTk[t]); delete byTk[t]; } });
+        tkOrder.forEach(function (t) { if (byTk[t]) { ordered.push(byTk[t]); delete byTk[t]; } });
+        b.s = ordered;
+        b.c = ordered.reduce(function (sum, s) { return sum + s.hs.length; }, 0);
+      } else if (Array.isArray(mb)) {
+        var newSecs = [];
+        mb.forEach(function (sec) {
+          if (sec.c && sec.bg && !mapTkColors[sec.t]) mapTkColors[sec.t] = [sec.c, sec.bg];
+          var secObj = { t: sec.t, hs: [], cards: [], clusters: [], c: sec.c, bg: sec.bg };
+          (sec.cl || []).forEach(function (cl) {
+            var clObj = { id: cl.id || "", e: cl.e || "", name: cl.name || "", hook: cl.hook || "", items: [] };
+            (cl.L || []).forEach(function (h) {
+              var n = +h.n, idx = secObj.hs.length;
+              var merged = collectMerged(h);
+              secObj.hs.push(n);
+              var card = { n: n, i: idx, uid: String(h.uid || h.n), h: h, cl: clObj, merged: merged };
+              secObj.cards.push(card);
+              clObj.items.push(card);
+              var sk = b.i + "|" + sec.t + "|" + n;
+              if (!mapSections[sk]) mapSections[sk] = h;
+              if (!mapCards[String(n)]) mapCards[String(n)] = { h: h, bab: b.i, tk: sec.t };
+              merged.forEach(function (m) {
+                if (!mapMerged[String(m)]) mapMerged[String(m)] = { host: h, bab: b.i, tk: sec.t };
+              });
             });
-            if (prev) { rr[String(n)] = prev.r + 0.0001; break; }
-            if (next) { rr[String(n)] = next.r - 0.0001; break; }
-          }
+            if (clObj.items.length) secObj.clusters.push(clObj);
+          });
+          newSecs.push(secObj);
         });
-        sec.hs = sec.hs.map(function (n, i) {
-          return { n: n, i: i, rank: rr[String(n)] };
-        }).sort(function (a, b2) {
-          var ar = a.rank == null ? Infinity : a.rank;
-          var br2 = b2.rank == null ? Infinity : b2.rank;
-          return ar === br2 ? a.i - b2.i : ar - br2;
-        }).map(function (x) { return x.n; });
-      });
+        b.s = newSecs;
+        b.c = newSecs.reduce(function (sum, s) { return sum + s.hs.length; }, 0);
+      }
     });
     mapLoaded = true;
 
@@ -144,13 +164,18 @@ var syncInstalled = false;
       if (box) new MutationObserver(syncCurrent).observe(box, { childList: true });
     }
   }
-  function isMapRuwat(b) { return b && !Array.isArray(b) && b.mode === "ruwat"; }
   function syncCurrent() {
     if (!play || !pl || !mapLoaded) return;
     var data = window.__tarteelDATA, get = window.__tarteelGetIdx;
     if (!data || !get || !data[get()]) return;
     var n = data[get()].n;
     if (pl.hs[pl.i] === n) return;
+    var inCur = pl.hs.indexOf(n);
+    if (inCur >= 0) {
+      pl.i = inCur;
+      refreshMeta();
+      return;
+    }
     var found = locate(n);
     if (!found) { pl = null; refreshFreeMeta(); return; }
     var section = secOf(found.bab, found.tk);
@@ -163,6 +188,21 @@ var syncInstalled = false;
     if (pick) pick.innerHTML = '<span class="smNow">اختر بابًا للتسميع</span><span class="smNowP">☰</span>';
     if (memo) { memo.textContent = ""; memo.style.display = "none"; }
     if (mb) mb.style.display = "none";
+  }
+  function stripQudsiIntro(text) {
+    var s = String(text || "").trim();
+    var ci = s.indexOf(":");
+    if (ci > 0 && ci < 120) {
+      var pref = s.slice(0, ci)
+        .replace(/[\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g, "")
+        .replace(/\s+/g, " ").trim();
+      if (/^(?:قال|يقول)\s+الله(?:\s+(?:تعالى|عز\s+وجل|تبارك\s+وتعالى))?$/.test(pref) ||
+          /^إن\s+الله(?:\s+(?:تعالى|عز\s+وجل|تبارك\s+وتعالى))?\s+(?:قال|يقول)(?:\s+.*)?$/.test(pref) ||
+          /فيما\s+يروي\s+عن\s+(?:ربه|الله)/.test(pref)) {
+        return s.slice(ci + 1).replace(/^[\s«"“]+/, "").trim();
+      }
+    }
+    return s;
   }
   function threeWords(text) {
     var tokens = String(text || "").trim().split(new RegExp("[" + String.fromCharCode(9, 10, 13, 32, 160) + "]+")); var out = [];
@@ -177,34 +217,45 @@ var syncInstalled = false;
       if (token) out.push(token);
     }
     if (out.length) {
-      while (out[out.length - 1].length && "،,؛;".indexOf(out[out.length - 1].slice(-1)) >= 0) {
+      while (out[out.length - 1].length && "،,؛;:.!".indexOf(out[out.length - 1].slice(-1)) >= 0) {
         out[out.length - 1] = out[out.length - 1].slice(0, -1);
       }
     }
     return out.join(" ");
   }
-  function openingFor(n) {
+  function openingFromH(h) {
+    if (!h) return "";
+    var start = plainMap(h.o);
+    if (!start.trim()) return "";
+    var rest = plainMap(h.r).split("»")[0];
+    return threeWords(stripQudsiIntro(start + " " + rest));
+  }
+  function openingFor(n, hObj) {
+    if (hObj) {
+      var direct = openingFromH(hObj);
+      if (direct) return direct;
+    }
     var own = (play && play.openings && play.openings[n]) || "";
     if (mapLoaded) {
-      var rec = mapCards[String(n)];
-      var found = locate(+n);
-      if (found) {
-        var exact = mapSections[found.bab.i + "|" + found.tk + "|" + n];
-        if (exact) rec = { h: exact };
+      var h = null;
+      if (pl) h = mapSections[pl.bab + "|" + pl.tk + "|" + n] || null;
+      if (!h) {
+        var found = locate(+n);
+        if (found) h = mapSections[found.bab.i + "|" + found.tk + "|" + n] || null;
       }
-      if (rec && plainMap(rec.h.o).trim()) {
-        var h = rec.h;
-        var start = plainMap(h.o), rest = plainMap(h.r);
-        return threeWords(start + " " + rest.split("»")[0]);
+      if (!h && mapCards[String(n)]) h = mapCards[String(n)].h;
+      if (h) {
+        var res = openingFromH(h);
+        if (res) return res;
       }
-      /* الأحاديث المدمجة في الخريطة لها بداية خاصة بها. */
-      if (own) return threeWords(own);
+      if (own) return threeWords(stripQudsiIntro(own));
       if (mapMerged[String(n)]) {
-        var host = mapMerged[String(n)];
-        return threeWords(plainMap(host.o) + " " + plainMap(host.r).split("»")[0]);
+        var host = mapMerged[String(n)].host;
+        var hres = openingFromH(host);
+        if (hres) return hres;
       }
     }
-    return threeWords(own);
+    return threeWords(stripQudsiIntro(own));
   }
 
   function memoFor(n) {
@@ -359,41 +410,8 @@ var syncInstalled = false;
     var ix = sec ? sec.hs.indexOf(+saved.n) : -1;
     return ix >= 0 ? ix : (saved.i || 0);
   }
-  /* قائمة أحاديث القسم: نفس ترتيب التسميع، ومقسمة حسب مجموعات خريطة العناقيد. */
+  /* قائمة أحاديث القسم: مطابقة تمامًا لخريطة العناقيد (العدد، العنقود الأعلى، المجموعات الفرعية، البدايات المميّزة). */
   var pickerIndex = null, pickerView = null, pickerCache = {}, pickerOverflow = null;
-  function pkIndex() {
-    if (pickerIndex) return pickerIndex;
-    var idx = { exact: {}, direct: {}, mergedExact: {}, merged: {} };
-    var j = pickerMap;
-    if (j && j.babs) {
-      Object.keys(j.babs).sort(function (a, b) { return +a - +b; }).forEach(function (bk) {
-        var b = j.babs[bk], rw = isMapRuwat(b);
-        var secs = [];
-        if (rw) b.nr.forEach(function (nr, ni) { nr.s.forEach(function (s) { secs.push({ s: s, nr: nr, ni: ni }); }); });
-        else b.forEach(function (s) { secs.push({ s: s, nr: null, ni: -1 }); });
-        secs.forEach(function (x) {
-          var s = x.s;
-          var hs = s.cl ? s.cl.reduce(function (a, c) { return a.concat(c.L); }, []) : (s.L || []);
-          hs.forEach(function (h) {
-            var rec = { h: h, bab: +bk, tk: s.t, nr: x.nr ? plainMap(x.nr.name) : "", ni: x.ni, host: null };
-            var n = String(h.n), key = (+bk) + "|" + s.t + "|" + n;
-            if (!idx.exact[key]) idx.exact[key] = rec;
-            if (!idx.direct[n]) idx.direct[n] = rec;
-            var merged = (h.includes || []).map(String);
-            (h.variants || []).forEach(function (v) { if (v && v.n != null) merged.push(String(v.n)); });
-            merged.forEach(function (m) {
-              var mr = { h: h, bab: +bk, tk: s.t, nr: rec.nr, ni: rec.ni, host: h.n };
-              var mk = (+bk) + "|" + s.t + "|" + m;
-              if (!idx.mergedExact[mk]) idx.mergedExact[mk] = mr;
-              if (!idx.merged[m]) idx.merged[m] = mr;
-            });
-          });
-        });
-      });
-    }
-    pickerIndex = idx;
-    return idx;
-  }
   function pkDone() {
     try {
       var d = JSON.parse(localStorage.getItem("khAH_done") || "{}");
@@ -413,34 +431,27 @@ var syncInstalled = false;
     for (var i = 0; i < D.length; i++) out[String(D[i].n)] = i;
     return out;
   }
+  function pkBuildEntry(card, data, D) {
+    var h = card.h, n = card.n, key = String(n);
+    var dk = card.uid || key;
+    var opening = openingFor(n, h);
+    var group = h && h.g ? plainMap(h.g) : "";
+    var clName = card.cl ? card.cl.name : "";
+    var nr = card.nr || "";
+    var di = data[key], d = di == null ? null : D[di];
+    var merged = card.merged || [];
+    return {
+      n: n, i: card.i, dk: dk, opening: opening, group: group, clName: clName, nr: nr,
+      merged: merged, di: di,
+      search: pkNorm([opening, group, clName, nr, h ? plainMap(h.o) + " " + plainMap(h.r) : "", d && d.text ? d.text : ""].join(" "))
+    };
+  }
   function pkEntries(b, s) {
     var ck = b.i + "|" + s.t;
     if (pickerCache[ck]) return pickerCache[ck];
-    var idx = pkIndex(), data = pkDataIndex(), D = window.__tarteelDATA || [];
-    var entries = s.hs.map(function (n, i) {
-      var key = String(n), sk = b.i + "|" + s.t + "|" + key;
-      var rec = idx.exact[sk] || idx.mergedExact[sk] || idx.direct[key] || idx.merged[key] || null;
-      var h = rec && rec.host == null ? rec.h : null;
-      var dk = h ? String(h.uid || h.n) : key;
-      var opening = openingFor(n);
-      var group = rec && rec.h.g ? plainMap(rec.h.g) : (rec && rec.h.g ? String(rec.h.g) : "أحاديث أخرى");
-      var nr = "";
-      if (isMapRuwat(pickerMap && pickerMap.babs[String(b.i)])) {
-        nr = rec ? rec.nr : "";
-        if (!nr) {
-          var w = play.who && play.who[n];
-          nr = (w && (w.label || w.name)) || "رواة آخرون";
-        }
-      }
-      var di = data[key], d = di == null ? null : D[di];
-      var seq = play.seq && play.seq[n] != null ? play.seq[n] : "";
-      return {
-        n: n, i: i, dk: dk, opening: opening, group: group, nr: nr,
-        nrKey: rec && rec.nr ? String(rec.ni) : nr,
-        host: rec ? rec.host : null, seq: seq, di: di,
-        search: pkNorm([opening, group, nr, h ? plainMap(h.o) + " " + plainMap(h.r) : "", d && d.text ? d.text : ""].join(" "))
-      };
-    });
+    var data = pkDataIndex(), D = window.__tarteelDATA || [];
+    var cards = s.cards || s.hs.map(function (n, i) { return { n: n, i: i, uid: String(n), h: null, merged: [] }; });
+    var entries = cards.map(function (card) { return pkBuildEntry(card, data, D); });
     pickerCache[ck] = entries;
     return entries;
   }
@@ -463,38 +474,53 @@ var syncInstalled = false;
     if (pl) openPicker("list", pl.bab, pl.tk);
     else openPicker("bab");
   }
-  function pkGroupHtml(entries, done) {
+  function pkFirstOpened() { return !!(pickerView && pickerView.opened); }
+  function pkIsCurrent(e) {
+    return !!(pl && pickerView && +pl.bab === +pickerView.bab && pl.tk === pickerView.tk && pl.hs[pl.i] === e.n);
+  }
+  function pkItemHtml(e, done) {
+    var cur = pkIsCurrent(e), dn = !!done[e.dk];
+    var varsHtml = "";
+    if (e.merged && e.merged.length) {
+      varsHtml = '<div class="pkVars"><span class="pkVarLbl">رواية مدمجة:</span>' +
+        e.merged.map(function (m) {
+          return '<button type="button" class="pkVarBtn" data-pk-jump="' + esc(m) + '">حديث ' + arn(m) + '</button>';
+        }).join("") + '</div>';
+    }
+    var btn = '<button type="button" class="pkItem' + (cur ? " pkCurrent" : "") + (dn ? " pkDone" : "") +
+      '" data-pk-n="' + esc(e.n) + '" data-dk="' + esc(e.dk) + '"' + (cur ? ' aria-current="true"' : "") + '>' +
+      '<span class="pkNum"><small>الحديث</small>' + arn(e.n) + '</span>' +
+      '<span class="pkText"><span class="pkWords">' + esc(e.opening || "بدون بداية") + '</span>' +
+      '<span class="pkMeta">الترتيب ' + arn(e.i + 1) +
+      (cur ? ' · الحديث الحالي' : '') + '</span></span>' +
+      (dn ? '<span class="pkMark">✓ حفظته</span>' : '') + '</button>';
+    if (varsHtml) return '<div class="pkCardWrap" data-pk-wrap="' + esc(e.n) + '">' + btn + varsHtml + '</div>';
+    return btn;
+  }
+  function pkSubGroupsHtml(entries, done, parentOpen) {
+    var distinct = {};
+    entries.forEach(function (e) { distinct[e.group || ""] = 1; });
+    var multi = Object.keys(distinct).length > 1;
+    if (!multi) {
+      return '<div class="pkItems">' + entries.map(function (e) { return pkItemHtml(e, done); }).join("") + '</div>';
+    }
     var groups = [];
     entries.forEach(function (e) {
+      var gname = e.group || "أحاديث أخرى";
       var last = groups[groups.length - 1];
-      if (!last || last.name !== e.group) { last = { name: e.group, entries: [] }; groups.push(last); }
+      if (!last || last.name !== gname) { last = { name: gname, entries: [] }; groups.push(last); }
       last.entries.push(e);
     });
-    return groups.map(function (g) {
-      var current = g.entries.some(function (e) { return pkIsCurrent(e); });
+    return groups.map(function (g, gi) {
+      var current = g.entries.some(pkIsCurrent);
       var nd = g.entries.filter(function (e) { return !!done[e.dk]; }).length;
-      var open = current || (!pickerView.hasCurrent && !pkFirstOpened());
-      if (open) pickerView.opened = true;
+      var open = current || (parentOpen && !pickerView.hasCurrent && gi === 0);
       return '<details class="pkGroup"' + (open ? " open" : "") + '><summary><span class="pkArrow" aria-hidden="true">◂</span>' +
         '<span class="pkName">' + esc(g.name) + '</span>' +
         (nd ? '<span class="pkGroupDone" title="المحفوظ">✓ ' + arn(nd) + '</span>' : '') +
         '<span class="pkCount">' + arn(g.entries.length) + '</span></summary><div class="pkItems">' +
-        g.entries.map(function (e) {
-          var cur = pkIsCurrent(e), dn = !!done[e.dk];
-          return '<button type="button" class="pkItem' + (cur ? " pkCurrent" : "") + (dn ? " pkDone" : "") +
-            '" data-pk-n="' + esc(e.n) + '" data-dk="' + esc(e.dk) + '"' + (cur ? ' aria-current="true"' : "") + '>' +
-            '<span class="pkNum"><small>الحديث</small>' + arn(e.n) + '</span>' +
-            '<span class="pkText"><span class="pkWords">' + esc(e.opening || "بدون بداية") + '</span>' +
-            '<span class="pkMeta">الترتيب ' + arn(e.i + 1) +
-            (e.host != null ? ' · مع الحديث ' + arn(e.host) : '') +
-            (cur ? ' · الحديث الحالي' : '') + '</span></span>' +
-            (dn ? '<span class="pkMark">✓ حفظته</span>' : '') + '</button>';
-        }).join("") + '</div></details>';
+        g.entries.map(function (e) { return pkItemHtml(e, done); }).join("") + '</div></details>';
     }).join("");
-  }
-  function pkFirstOpened() { return !!(pickerView && pickerView.opened); }
-  function pkIsCurrent(e) {
-    return !!(pl && pickerView && +pl.bab === +pickerView.bab && pl.tk === pickerView.tk && pl.hs[pl.i] === e.n);
   }
   function pkRenderList(babI, tk) {
     var b = babOf(+babI); if (!b) return openPicker("bab");
@@ -502,6 +528,8 @@ var syncInstalled = false;
     if (!s) return openPicker("bab");
     pickerView = { bab: b.i, tk: s.t, hasCurrent: false, opened: false };
     var entries = pkEntries(b, s), done = pkDone();
+    var byIdx = {};
+    entries.forEach(function (e) { byIdx[e.i] = e; });
     pickerView.hasCurrent = entries.some(pkIsCurrent);
     var nd = entries.filter(function (e) { return !!done[e.dk]; }).length;
     var same = pl && +pl.bab === +b.i && pl.tk === s.t;
@@ -518,21 +546,32 @@ var syncInstalled = false;
       '</div></div>';
     html += '<p id="pkResult" class="pkResult" role="status" hidden></p><div id="pkList">';
     var rw = isMapRuwat(pickerMap && pickerMap.babs[String(b.i)]);
-    if (rw) {
-      var comps = [];
-      entries.forEach(function (e) {
-        var last = comps[comps.length - 1];
-        if (!last || last.key !== e.nrKey) { last = { key: e.nrKey, name: e.nr, entries: [] }; comps.push(last); }
-        last.entries.push(e);
-      });
-      comps.forEach(function (c, ci) {
-        var open = c.entries.some(pkIsCurrent) || (!pickerView.hasCurrent && ci === 0);
-        var dn = c.entries.filter(function (e) { return !!done[e.dk]; }).length;
+    if (rw && s.nrGroups) {
+      s.nrGroups.forEach(function (c, ci) {
+        var cEntries = c.items.map(function (card) { return byIdx[card.i]; }).filter(Boolean);
+        var open = cEntries.some(pkIsCurrent) || (!pickerView.hasCurrent && ci === 0);
+        var dn = cEntries.filter(function (e) { return !!done[e.dk]; }).length;
         html += '<details class="pkComp"' + (open ? " open" : "") + '><summary><span class="pkArrow" aria-hidden="true">◂</span><span class="pkName">' +
           esc(c.name) + '</span>' + (dn ? '<span class="pkGroupDone">✓ ' + arn(dn) + '</span>' : '') +
-          '<span class="pkCount">' + arn(c.entries.length) + '</span></summary><div class="pkCompBody">' + pkGroupHtml(c.entries, done) + '</div></details>';
+          '<span class="pkCount">' + arn(cEntries.length) + '</span></summary><div class="pkCompBody"><div class="pkItems">' +
+          cEntries.map(function (e) { return pkItemHtml(e, done); }).join("") + '</div></div></details>';
       });
-    } else html += pkGroupHtml(entries, done);
+    } else if (s.clusters && s.clusters.length) {
+      s.clusters.forEach(function (cl, ci) {
+        var cEntries = cl.items.map(function (card) { return byIdx[card.i]; }).filter(Boolean);
+        var open = cEntries.some(pkIsCurrent) || (!pickerView.hasCurrent && ci === 0);
+        if (open) pickerView.opened = true;
+        var dn = cEntries.filter(function (e) { return !!done[e.dk]; }).length;
+        html += '<details class="pkCluster"' + (open ? " open" : "") + '><summary><span class="pkArrow" aria-hidden="true">◂</span>' +
+          (cl.e ? '<span class="pkEm" aria-hidden="true">' + esc(cl.e) + '</span>' : '') +
+          '<span class="pkName">' + esc(cl.name) + '</span>' +
+          (dn ? '<span class="pkGroupDone" title="المحفوظ">✓ ' + arn(dn) + '</span>' : '') +
+          '<span class="pkCount">' + arn(cEntries.length) + '</span></summary><div class="pkClusterBody">' +
+          pkSubGroupsHtml(cEntries, done, open) + '</div></details>';
+      });
+    } else {
+      html += pkSubGroupsHtml(entries, done, true);
+    }
     html += '</div>';
     $("smPickBody").innerHTML = html;
     $("smOverlay").scrollTop = 0;
@@ -550,7 +589,6 @@ var syncInstalled = false;
     if (!cur.getClientRects().length) return;
     var ov = $("smOverlay"), top = document.querySelector("#smPickBody .pkTop");
     var offset = top ? top.getBoundingClientRect().height : 0;
-    // Keep the beginning in view for the first hadith.
     var epos = pickerView && pl ? pl.i : 0;
     if (!openIt && epos === 0) { ov.scrollTop = 0; return; }
     var r = cur.getBoundingClientRect(), o = ov.getBoundingClientRect();
@@ -572,10 +610,16 @@ var syncInstalled = false;
       var e = byN[el.getAttribute("data-pk-n")];
       var match = !q;
       if (q && e) {
-        if (/^\d+$/.test(q)) match = String(e.n) === String(+q);
-        else match = tokens.every(function (t) { return e.search.indexOf(t) >= 0; });
+        if (/^\d+$/.test(q)) {
+          var qn = +q;
+          match = (e.n === qn) || (e.merged && e.merged.indexOf(qn) >= 0);
+        } else {
+          match = tokens.every(function (t) { return e.search.indexOf(t) >= 0; });
+        }
       }
       el.hidden = !match;
+      var wrap = el.closest ? el.closest(".pkCardWrap") : null;
+      if (wrap) wrap.hidden = !match;
       if (match) count++;
     });
     details.forEach(function (d, i) {
@@ -775,7 +819,7 @@ var syncInstalled = false;
     document.head.appendChild(st);
     var pkStyle = document.createElement("style");
     pkStyle.id = "smPickerStyle";
-    pkStyle.textContent = "\n#smOverlay,#smOverlay *{box-sizing:border-box}\nhtml body #smOverlay{overscroll-behavior:contain;direction:rtl;color:#26292e}\nhtml body #smOverlay #smPickBody{padding-top:0;max-width:900px;text-align:right}\nhtml body #smOverlay [hidden]{display:none!important}\nhtml body #smOverlay .pkTop{padding-bottom:8px}\nhtml body #smOverlay .smH{align-items:center;gap:8px;min-height:60px;z-index:3}\nhtml body #smOverlay .smH h3{min-width:0;font-size:18px;overflow-wrap:anywhere}\nhtml body #smOverlay .smH button{flex:0 0 auto;min-height:44px;padding:6px 12px;white-space:nowrap}\nhtml body #smOverlay .pkControls{display:grid;grid-template-columns:1fr;gap:8px;margin-top:4px}\nhtml body #smOverlay .pkSelect{display:flex;align-items:center;gap:8px;font-weight:700;min-width:0}\nhtml body #smOverlay select,html body #smOverlay input{width:100%;min-width:0;min-height:46px;border:1px solid #bdb5a6;border-radius:12px;background:#fff;color:#26292e;font:inherit;font-size:16px;padding:8px 12px;margin:0}\nhtml body #smOverlay .pkSummary{display:flex;justify-content:space-between;gap:8px;margin:10px 0 6px;font-size:14px;font-weight:700;color:#494238}\nhtml body #smOverlay .pkActions{display:flex;flex-wrap:wrap;gap:6px}\nhtml body #smOverlay .pkActions button{min-height:42px;padding:5px 11px;border:1px solid #cfc6b6;border-radius:10px;background:#fffdf8;color:#34312d;font:inherit;font-size:14px;cursor:pointer}\nhtml body #smOverlay .pkResult{margin:4px 0 10px;color:#34312d;font-weight:700}\nhtml body #smOverlay #pkList details{margin:0 0 9px;border:1px solid #d9d1c2;border-radius:14px;background:#fffdf8;overflow:hidden}\nhtml body #smOverlay #pkList summary{display:flex;align-items:center;gap:9px;list-style:none;min-height:50px;padding:9px 12px;background:#efede8;color:#292722;font-size:16px;font-weight:700;cursor:pointer;line-height:1.5;user-select:none;-webkit-tap-highlight-color:transparent}\nhtml body #smOverlay #pkList summary::-webkit-details-marker{display:none}\nhtml body #smOverlay #pkList summary::marker{content:\"\"}\nhtml body #smOverlay .pkArrow{display:inline-block;flex:0 0 auto;font-size:12px;transition:transform .15s}\nhtml body #smOverlay details[open]>summary .pkArrow{transform:rotate(-90deg)}\nhtml body #smOverlay .pkName{flex:1;min-width:0;overflow-wrap:anywhere}\nhtml body #smOverlay .pkCount{flex:0 0 auto;min-width:30px;text-align:center;border-radius:999px;background:#fff;padding:1px 9px;font-size:14px;color:#292722}\nhtml body #smOverlay .pkGroupDone{flex:0 0 auto;font-size:13px;color:#494238;font-weight:600}\nhtml body #smOverlay .pkItems{display:grid;grid-template-columns:minmax(0,1fr);gap:7px;padding:8px}\nhtml body #smOverlay #pkList .pkComp{border-color:#bdb7ac}\nhtml body #smOverlay #pkList .pkComp>summary{background:#34312d;color:#fff;font-size:17px;min-height:54px}\nhtml body #smOverlay #pkList .pkComp>summary .pkGroupDone{color:#f1eee8}\nhtml body #smOverlay .pkCompBody{padding:8px 7px 0;background:#f6f2e7}\nhtml body #smOverlay .pkItem{display:flex;align-items:center;gap:10px;width:100%;min-width:0;min-height:64px;margin:0;padding:8px 10px;border:1px solid #e1dacd;border-right:4px solid #c9c1b4;border-radius:11px;background:#fff;color:#26292e;font:inherit;text-align:right;cursor:pointer;box-shadow:none}\nhtml body #smOverlay .pkNum{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:48px;padding:2px 6px;border-radius:9px;background:#efede8;color:#292722;font-size:16px;font-weight:700;line-height:1.3}\nhtml body #smOverlay .pkNum small{font-size:11px;font-weight:500;color:#534c42}\nhtml body #smOverlay .pkText{display:flex;flex-direction:column;flex:1;min-width:0;overflow-wrap:anywhere}\nhtml body #smOverlay .pkWords{font-family:Amiri,serif;font-size:21px;font-weight:700;line-height:1.65;color:#26292e}\nhtml body #smOverlay .pkMeta{font-size:12px;line-height:1.5;color:#5d5549}\nhtml body #smOverlay .pkMark{flex:0 0 auto;align-self:center;font-size:12px;font-weight:700;border-radius:999px;padding:4px 8px;background:#e8e5df;color:#34312d;white-space:nowrap}\nhtml body #smOverlay .pkItem.pkDone{background:#f5f3ef}\nhtml body #smOverlay .pkItem.pkCurrent{background:#fff3ce;border-color:#8c6d2b;border-right:4px solid #34312d}\nhtml body #smOverlay .pkCurrent .pkNum{background:#34312d;color:#fff}\nhtml body #smOverlay .pkCurrent .pkNum small{color:#fff}\nhtml body #smOverlay .pkBrowse,html body #smOverlay .pkReturn{display:block;width:100%;min-height:44px;padding:8px 12px;border:1px solid #cfc6b6;border-radius:11px;background:#efede8;color:#292722;font:inherit;font-size:14px;font-weight:700;cursor:pointer;text-align:right}\nhtml body #smOverlay .pkBrowse{margin:-5px 0 12px}\nhtml body #smOverlay .pkReturn{margin:0 0 10px}\nhtml body #smOverlay button:focus-visible,html body #smOverlay summary:focus-visible,html body #smOverlay input:focus-visible,html body #smOverlay select:focus-visible{outline:3px solid #34312d;outline-offset:2px}\n@media(max-width:359px){\n html body #smOverlay #smPickBody{padding-left:8px;padding-right:8px}\n html body #smOverlay .smH{flex-wrap:wrap}\n html body #smOverlay .smH h3{font-size:16px}\n html body #smOverlay .pkItem{gap:7px;padding:7px}\n html body #smOverlay .pkNum{min-width:42px}\n html body #smOverlay .pkWords{font-size:19px}\n html body #smOverlay .pkMark{font-size:11px;padding:3px 5px}\n}\n@media(min-width:700px){\n html body #smOverlay #smPickBody{padding-left:20px;padding-right:20px}\n html body #smOverlay .pkControls{grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr)}\n html body #smOverlay .pkItems,html body #smOverlay .pkBabGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}\n html body #smOverlay .pkBabGrid{gap:0 10px}\n html body #smOverlay .smH h3{font-size:21px}\n html body #smOverlay .pkWords{font-size:23px}\n}\n@media(prefers-reduced-motion:reduce){html body #smOverlay .pkArrow{transition:none}}\n";
+    pkStyle.textContent = "\n#smOverlay,#smOverlay *{box-sizing:border-box}\nhtml body #smOverlay{overscroll-behavior:contain;direction:rtl;color:#26292e}\nhtml body #smOverlay #smPickBody{padding-top:0;max-width:900px;text-align:right}\nhtml body #smOverlay [hidden]{display:none!important}\nhtml body #smOverlay .pkTop{padding-bottom:8px}\nhtml body #smOverlay .smH{align-items:center;gap:8px;min-height:60px;z-index:3}\nhtml body #smOverlay .smH h3{min-width:0;font-size:18px;overflow-wrap:anywhere}\nhtml body #smOverlay .smH button{flex:0 0 auto;min-height:44px;padding:6px 12px;white-space:nowrap}\nhtml body #smOverlay .pkControls{display:grid;grid-template-columns:1fr;gap:8px;margin-top:4px}\nhtml body #smOverlay .pkSelect{display:flex;align-items:center;gap:8px;font-weight:700;min-width:0}\nhtml body #smOverlay select,html body #smOverlay input{width:100%;min-width:0;min-height:46px;border:1px solid #bdb5a6;border-radius:12px;background:#fff;color:#26292e;font:inherit;font-size:16px;padding:8px 12px;margin:0}\nhtml body #smOverlay .pkSummary{display:flex;justify-content:space-between;gap:8px;margin:10px 0 6px;font-size:14px;font-weight:700;color:#494238}\nhtml body #smOverlay .pkActions{display:flex;flex-wrap:wrap;gap:6px}\nhtml body #smOverlay .pkActions button{min-height:42px;padding:5px 11px;border:1px solid #cfc6b6;border-radius:10px;background:#fffdf8;color:#34312d;font:inherit;font-size:14px;cursor:pointer}\nhtml body #smOverlay .pkResult{margin:4px 0 10px;color:#34312d;font-weight:700}\nhtml body #smOverlay #pkList details{margin:0 0 9px;border:1px solid #d9d1c2;border-radius:14px;background:#fffdf8;overflow:hidden}\nhtml body #smOverlay #pkList summary{display:flex;align-items:center;gap:9px;list-style:none;min-height:50px;padding:9px 12px;background:#efede8;color:#292722;font-size:16px;font-weight:700;cursor:pointer;line-height:1.5;user-select:none;-webkit-tap-highlight-color:transparent}\nhtml body #smOverlay #pkList summary::-webkit-details-marker{display:none}\nhtml body #smOverlay #pkList summary::marker{content:\"\"}\nhtml body #smOverlay .pkArrow{display:inline-block;flex:0 0 auto;font-size:12px;transition:transform .15s}\nhtml body #smOverlay details[open]>summary .pkArrow{transform:rotate(-90deg)}\nhtml body #smOverlay .pkName{flex:1;min-width:0;overflow-wrap:anywhere}\nhtml body #smOverlay .pkCount{flex:0 0 auto;min-width:30px;text-align:center;border-radius:999px;background:#fff;padding:1px 9px;font-size:14px;color:#292722}\nhtml body #smOverlay .pkGroupDone{flex:0 0 auto;font-size:13px;color:#494238;font-weight:600}\nhtml body #smOverlay .pkItems{display:grid;grid-template-columns:minmax(0,1fr);gap:7px;padding:8px}\nhtml body #smOverlay #pkList .pkComp{border-color:#bdb7ac}\nhtml body #smOverlay #pkList .pkComp>summary{background:#34312d;color:#fff;font-size:17px;min-height:54px}\nhtml body #smOverlay #pkList .pkComp>summary .pkGroupDone{color:#f1eee8}\nhtml body #smOverlay .pkCompBody{padding:8px 7px 0;background:#f6f2e7}\nhtml body #smOverlay .pkItem{display:flex;align-items:center;gap:10px;width:100%;min-width:0;min-height:64px;margin:0;padding:8px 10px;border:1px solid #e1dacd;border-right:4px solid #c9c1b4;border-radius:11px;background:#fff;color:#26292e;font:inherit;text-align:right;cursor:pointer;box-shadow:none}\nhtml body #smOverlay .pkNum{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:48px;padding:2px 6px;border-radius:9px;background:#efede8;color:#292722;font-size:16px;font-weight:700;line-height:1.3}\nhtml body #smOverlay .pkNum small{font-size:11px;font-weight:500;color:#534c42}\nhtml body #smOverlay .pkText{display:flex;flex-direction:column;flex:1;min-width:0;overflow-wrap:anywhere}\nhtml body #smOverlay .pkWords{font-family:Amiri,serif;font-size:21px;font-weight:700;line-height:1.65;color:#26292e}\nhtml body #smOverlay .pkMeta{font-size:12px;line-height:1.5;color:#5d5549}\nhtml body #smOverlay .pkMark{flex:0 0 auto;align-self:center;font-size:12px;font-weight:700;border-radius:999px;padding:4px 8px;background:#e8e5df;color:#34312d;white-space:nowrap}\nhtml body #smOverlay .pkItem.pkDone{background:#f5f3ef}\nhtml body #smOverlay .pkItem.pkCurrent{background:#fff3ce;border-color:#8c6d2b;border-right:4px solid #34312d}\nhtml body #smOverlay .pkCurrent .pkNum{background:#34312d;color:#fff}\nhtml body #smOverlay .pkCurrent .pkNum small{color:#fff}\nhtml body #smOverlay .pkBrowse,html body #smOverlay .pkReturn{display:block;width:100%;min-height:44px;padding:8px 12px;border:1px solid #cfc6b6;border-radius:11px;background:#efede8;color:#292722;font:inherit;font-size:14px;font-weight:700;cursor:pointer;text-align:right}\nhtml body #smOverlay .pkBrowse{margin:-5px 0 12px}\nhtml body #smOverlay .pkReturn{margin:0 0 10px}\nhtml body #smOverlay button:focus-visible,html body #smOverlay summary:focus-visible,html body #smOverlay input:focus-visible,html body #smOverlay select:focus-visible{outline:3px solid #34312d;outline-offset:2px}\n@media(max-width:359px){\n html body #smOverlay #smPickBody{padding-left:8px;padding-right:8px}\n html body #smOverlay .smH{flex-wrap:wrap}\n html body #smOverlay .smH h3{font-size:16px}\n html body #smOverlay .pkItem{gap:7px;padding:7px}\n html body #smOverlay .pkNum{min-width:42px}\n html body #smOverlay .pkWords{font-size:19px}\n html body #smOverlay .pkMark{font-size:11px;padding:3px 5px}\n}\n@media(min-width:700px){\n html body #smOverlay #smPickBody{padding-left:20px;padding-right:20px}\n html body #smOverlay .pkControls{grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr)}\n html body #smOverlay .pkItems,html body #smOverlay .pkBabGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}\n html body #smOverlay .pkBabGrid{gap:0 10px}\n html body #smOverlay .smH h3{font-size:21px}\n html body #smOverlay .pkWords{font-size:23px}\n}\nhtml body #smOverlay #pkList .pkCluster{border-color:#c4bba9;margin:0 0 11px}\nhtml body #smOverlay #pkList .pkCluster>summary{background:#34312d;color:#fff;font-size:17px;min-height:54px}\nhtml body #smOverlay #pkList .pkCluster>summary .pkCount{background:rgba(255,255,255,.18);color:#fff}\nhtml body #smOverlay #pkList .pkCluster>summary .pkGroupDone{color:#f1eee8}\nhtml body #smOverlay .pkEm{flex:0 0 auto;font-size:18px;line-height:1}\nhtml body #smOverlay .pkClusterBody{padding:8px 8px 2px;background:#f6f2e7}\nhtml body #smOverlay .pkClusterBody>.pkItems{padding:0 0 6px}\nhtml body #smOverlay .pkCardWrap{display:flex;flex-direction:column;gap:4px;min-width:0}\nhtml body #smOverlay .pkVars{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:0 6px 2px;font-size:12px;color:#5d5549}\nhtml body #smOverlay .pkVarLbl{font-weight:700}\nhtml body #smOverlay .pkVarBtn{min-height:30px;padding:2px 9px;border:1px solid #cfc6b6;border-radius:999px;background:#f3efe6;color:#292722;font:inherit;font-size:12px;font-weight:700;cursor:pointer}\n@media(prefers-reduced-motion:reduce){html body #smOverlay .pkArrow{transition:none}}\n";
     document.head.appendChild(pkStyle);
 
     var bar = document.createElement("div");
@@ -818,10 +862,19 @@ var syncInstalled = false;
     });
 
     ov.addEventListener("click", function (e) {
-      var el = e.target.closest ? e.target.closest("[data-pk-n],[data-pk-action],[data-pk-browse]") : null;
+      var el = e.target.closest ? e.target.closest("[data-pk-n],[data-pk-jump],[data-pk-action],[data-pk-browse]") : null;
       if (!el) return;
       if (el.hasAttribute("data-pk-browse")) {
         openPicker("list", +el.getAttribute("data-pk-browse"), el.getAttribute("data-pk-tk"));
+        return;
+      }
+      if (el.hasAttribute("data-pk-jump")) {
+        var jn = +el.getAttribute("data-pk-jump");
+        var jdi = pkDataIndex()[String(jn)];
+        if (jdi != null && window.__tarteelGo) {
+          closePicker();
+          window.__tarteelGo(jdi);
+        }
         return;
       }
       if (el.hasAttribute("data-pk-n") && pickerView) {
