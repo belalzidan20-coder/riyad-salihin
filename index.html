@@ -3,13 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>رياض الصالحين</title>
+<title>رياض الصالحين حسب الرواة</title>
 
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#f3e9d2">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="رياض الصالحين">
+<meta name="apple-mobile-web-app-title" content="حسب الرواة">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 
@@ -155,14 +155,14 @@ html.phone .toolbar #btnJump{min-height:46px;padding:10px 16px;font-size:15px;fo
 </head>
 <body>
 <div class="installbar" id="installBar">
-  <p id="installMsg">يمكن تثبيت الصفحة كتطبيق على جهازك</p>
+  <p id="installMsg">يمكن تثبيت «رياض الصالحين حسب الرواة» كتطبيق على جهازك</p>
   <button type="button" class="gold" id="btnInstall">تثبيت التطبيق</button>
   <button type="button" id="btnHowInstall">طريقة آيفون</button>
 </div>
-<div id="iosHelp">على آيفون: افتح الصفحة في سفاري ثم اضغط مشاركة ثم «إضافة إلى الشاشة الرئيسية». على أندرويد: من قائمة كروم اختر «تثبيت التطبيق» أو اضغط زر التثبيت أعلاه.</div>
+<div id="iosHelp">لتثبيت «رياض الصالحين حسب الرواة» على آيفون: افتح الصفحة في سفاري ثم اضغط مشاركة ثم «إضافة إلى الشاشة الرئيسية». على أندرويد: من قائمة كروم اختر «تثبيت التطبيق» أو اضغط زر التثبيت أعلاه.</div>
 <header>
   <div>
-    <h1 class="appH" hidden>رياض الصالحين</h1>
+    <h1 class="appH" hidden>رياض الصالحين حسب الرواة</h1>
     <p class="sub" hidden></p>
   </div>
   <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
@@ -177,7 +177,7 @@ html.phone .toolbar #btnJump{min-height:46px;padding:10px 16px;font-size:15px;fo
   </aside>
   <main>
     <div class="stack">
-    <div class="appLogoWrap" id="appLogoWrap" aria-hidden="true"><img class="appLogo" src="logo-calligraphy.webp" alt="" width="935" height="330" decoding="async"></div>
+    <div class="appLogoWrap" id="appLogoWrap" aria-hidden="true"><img class="appLogo" src="logo-calligraphy.webp" alt="" width="935" height="330" decoding="async"><span class="appLogoSub">حسب الرواة</span></div>
     <div class="toolbar">
       <label class="jumpbox">
         <span>انتقل إلى حديث</span>
@@ -2295,12 +2295,12 @@ html.phone .toolbar #btnJump{min-height:46px;padding:10px 16px;font-size:15px;fo
     e.preventDefault();
     deferredPrompt = e;
     showInstall(true);
-    $('installMsg').textContent = 'يمكن تثبيت رياض الصالحين كتطبيق على الشاشة الرئيسية';
+    $('installMsg').textContent = 'يمكن تثبيت «رياض الصالحين حسب الرواة» كتطبيق على الشاشة الرئيسية';
   });
   window.addEventListener('appinstalled', function(){
     deferredPrompt = null;
     showInstall(false);
-    $('heard').textContent = 'تم تثبيت التطبيق. افتحه من الأيقونة في الشاشة الرئيسية.';
+    $('heard').textContent = 'تم تثبيت «رياض الصالحين حسب الرواة». افتحه من الأيقونة في الشاشة الرئيسية.';
   });
   function doInstall(){
     if (deferredPrompt) {
@@ -2309,8 +2309,8 @@ html.phone .toolbar #btnJump{min-height:46px;padding:10px 16px;font-size:15px;fo
       return;
     }
     $('iosHelp').classList.add('show');
-    if (isiOS()) $('installMsg').textContent = 'من سفاري: مشاركة ثم إضافة إلى الشاشة الرئيسية';
-    else $('installMsg').textContent = 'من قائمة المتصفح اختر تثبيت التطبيق أو إضافة إلى الشاشة الرئيسية';
+    if (isiOS()) $('installMsg').textContent = 'لتثبيت «رياض الصالحين حسب الرواة» من سفاري: مشاركة ثم إضافة إلى الشاشة الرئيسية';
+    else $('installMsg').textContent = 'لتثبيت «رياض الصالحين حسب الرواة»: من قائمة المتصفح اختر تثبيت التطبيق أو إضافة إلى الشاشة الرئيسية';
     showInstall(true);
   }
   document.addEventListener('click', function(e){
@@ -2322,7 +2322,7 @@ html.phone .toolbar #btnJump{min-height:46px;padding:10px 16px;font-size:15px;fo
   if (!isStandalone) showInstall(true);
   if (!isStandalone && isiOS()) {
     var hb=$('btnInstall'); if (hb) hb.style.display='none';
-    $('installMsg').textContent = 'للتثبيت على آيفون: افتح في سفاري ← زر المشاركة ⬆︎ ← «إضافة إلى الشاشة الرئيسية»';
+    $('installMsg').textContent = 'لتثبيت «رياض الصالحين حسب الرواة» على آيفون: افتح في سفاري ← زر المشاركة ⬆︎ ← «إضافة إلى الشاشة الرئيسية»';
     $('iosHelp').classList.add('show');
   }
   if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
@@ -2908,5 +2908,23 @@ html body #ch .smTk,html body #smOverlay .smTk{font-weight:700}
 })();
 </script>
 
+<style id="appRenameStyle">
+html body #appLogoWrap.appLogoWrap{height:88px!important;min-height:88px!important;max-height:none!important;flex-direction:column!important;gap:1px;align-items:center;justify-content:center}
+html body #appLogoWrap.appLogoWrap .appLogo{flex:0 0 auto;width:auto;height:62px;max-height:62px;max-width:100%;margin:0}
+html body #appLogoWrap .appLogoSub{display:flex;align-items:center;justify-content:center;gap:10px;flex:0 0 auto;margin:0;padding:0;font-family:Amiri,Cairo,serif;font-size:18px;font-weight:700;line-height:23px;color:#5a3a1e;white-space:nowrap;text-align:center}
+html body #appLogoWrap .appLogoSub::before,html body #appLogoWrap .appLogoSub::after{content:"";display:block;width:28px;height:1px;background:#a9875b}
+@media(min-width:600px){
+ html body #appLogoWrap.appLogoWrap{height:120px!important;min-height:120px!important;gap:2px}
+ html body #appLogoWrap.appLogoWrap .appLogo{height:88px;max-height:88px}
+ html body #appLogoWrap .appLogoSub{font-size:22px;line-height:27px;gap:12px}
+ html body #appLogoWrap .appLogoSub::before,html body #appLogoWrap .appLogoSub::after{width:42px}
+}
+@media(max-width:599px){
+ html body #appLogoWrap.appLogoWrap{height:81px!important;min-height:81px!important;gap:3px}
+ html body #appLogoWrap.appLogoWrap .appLogo{height:58px;max-height:58px}
+ html body #appLogoWrap .appLogoSub{font-size:17px;line-height:20px}
+}
+@media(max-height:500px){html body #appLogoWrap.appLogoWrap{display:none!important}}
+</style>
 </body>
 </html>
