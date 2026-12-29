@@ -2628,29 +2628,6 @@ html body .barmini i{background:var(--pri)}
 })();
 </script>
 
-<script>/* زر تسميع بالنص */
-(function () {
-  if (document.getElementById("btnTasmieText")) return;
-  var st = document.createElement("style");
-  st.textContent = [
-    "#btnTasmieText{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:8px 12px;border-radius:12px;border:1.5px solid #26292e;background:#fff;color:#26292e;font:inherit;font-weight:700;cursor:pointer;white-space:nowrap;min-height:44px}",
-    "#btnTasmieText.on{background:#26292e;color:#fff}",
-  ].join("");
-  document.head.appendChild(st);
-  var textBtn = document.createElement("button");
-  textBtn.type = "button"; textBtn.id = "btnTasmieText"; textBtn.className = "on";
-  textBtn.setAttribute("aria-label", "تسميع بالنص"); textBtn.setAttribute("aria-current", "page");
-  textBtn.innerHTML = '<span aria-hidden="true">📝</span><span>تسميع بالنص</span>';
-  var tb = document.querySelector(".toolbar");
-  var jb = tb && tb.querySelector(".jumpbox");
-  if (tb) {
-    if (jb && jb.nextSibling) { tb.insertBefore(textBtn, jb.nextSibling); }
-    else if (jb) { tb.appendChild(textBtn); }
-    else { tb.insertBefore(textBtn, tb.firstChild); }
-  }
-})();
-</script>
-
 <script>/* أيقونة خريطة أبي هريرة */
 (function () {
   if (document.getElementById("btnKhareeta")) return;
@@ -2673,7 +2650,7 @@ html body .barmini i{background:var(--pri)}
   document.head.appendChild(st);
   var a = document.createElement("a");
   a.id = "btnRuwatPdf";
-  a.href = "riyad-salihin-ruwat-anaqid.pdf";
+  a.href = "riyad-salihin-ruwat-anaqid.pdf?v=340";
   a.target = "_blank"; a.rel = "noopener";
   a.setAttribute("aria-label", "كتاب رياض الصالحين حسب الرواة PDF");
   a.innerHTML = '<span aria-hidden="true">📖</span><span>كتاب الرواة PDF</span>';
@@ -2690,7 +2667,7 @@ html body .barmini i{background:var(--pri)}
   document.head.appendChild(st);
   var a = document.createElement("a");
   a.id = "btnLongbookPdf";
-  a.href = "longest10.pdf";
+  a.href = "longest15.pdf";
   a.target = "_blank"; a.rel = "noopener";
   a.setAttribute("aria-label", "كتاب الأحاديث الطوال PDF");
   a.innerHTML = '<span aria-hidden="true">📜</span><span>كتاب الأحاديث الطوال</span>';
@@ -2717,7 +2694,6 @@ html body .toolbar>#btnIndex{grid-column:1/-1;background:#26292e!important;color
 html body .toolbar>#btnQuiz{border-right-color:#4b4e54!important}
 html body .toolbar>#btnTakhrij{border-right-color:#4b4e54!important}
 html body .toolbar>#btnRuwat,html body .toolbar>#btnJumal,html body .toolbar>#btnKhareeta,html body .toolbar>#btnRuwatPdf,html body .toolbar>#btnLongbookPdf{border-right-color:#8f7349!important}
-html body .toolbar>#btnTasmieText{grid-column:1/-1;min-height:44px;background:#eeece6!important;border:1px solid #cfc8b9!important;color:#26292e!important}
 
 html body .toolbar>#modeHide,html body .toolbar>#modeHint,html body .toolbar>#modeShow{display:none!important}
 html body .toolbar>.jumpbox{grid-column:1/-1;display:flex!important;flex-wrap:nowrap;gap:6px;width:100%;min-width:0;padding:6px;background:#fff;border:1px solid var(--ui-line);border-radius:14px;box-shadow:0 1px 3px rgba(38,41,46,.07)}
@@ -2794,8 +2770,7 @@ html body .devCard a{display:inline-flex;align-items:center;justify-content:cent
 
 html body #appLogoWrap .appLogo{mix-blend-mode:normal}
 @media(max-width:599px){
- html body .stack>.toolbar>#btnIndex{grid-column:1 / 2;grid-row:1}
- html body .stack>.toolbar>#btnTasmieText{grid-column:2 / 3;grid-row:1;min-height:48px}
+ html body .stack>.toolbar>#btnIndex{grid-column:1 / -1;grid-row:1}
  html body .stack>.toolbar{gap:6px;padding-top:4px!important}
  html body #appLogoWrap.appLogoWrap{height:60px;min-height:60px}
  html body #appLogoWrap .appLogo{height:60px;max-height:60px;width:auto}
@@ -2825,7 +2800,6 @@ html body #ch .smTk,html body #smOverlay .smTk{font-weight:700}
 html body .stack>.toolbar>#btnRuwatPdf{order:1}
 html body .stack>.toolbar>#btnLongbookPdf{order:1}
 html body .stack>.toolbar>.jumpbox{order:2}
-html body .stack>.toolbar>#btnTasmieText{order:3}
 @media(max-width:599px){
  html body .stack>.toolbar>#btnKhareeta{grid-column:1/-1}
  html body .stack>.toolbar>a#btnRuwatPdf,html body .stack>.toolbar>a#btnLongbookPdf{padding:6px 2px!important;gap:2px;font-size:14px!important}
@@ -2836,8 +2810,7 @@ html body .stack>.toolbar>#btnTasmieText{order:3}
 @media(min-width:375px) and (max-width:599px){
  html body .stack>.toolbar{grid-template-columns:repeat(6,minmax(0,1fr))}
  html body .stack>.toolbar>button,html body .stack>.toolbar>a#btnRuwatPdf,html body .stack>.toolbar>a#btnLongbookPdf{grid-column:span 3}
- html body .stack>.toolbar>#btnIndex{grid-column:1 / 4;grid-row:1}
- html body .stack>.toolbar>#btnTasmieText{grid-column:4 / 7;grid-row:1}
+ html body .stack>.toolbar>#btnIndex{grid-column:1 / -1;grid-row:1}
  html body .stack>.toolbar>#btnRuwat,html body .stack>.toolbar>#btnJumal,html body .stack>.toolbar>#btnKhareeta{grid-column:span 2;padding:6px 2px!important;gap:2px;font-size:13px!important}
 }
 @media(min-width:600px){
@@ -2845,7 +2818,6 @@ html body .stack>.toolbar>#btnTasmieText{order:3}
  html body .stack>.toolbar>#btnIndex{grid-column:1/-1}
  html body .stack>.toolbar>#btnQuiz,html body .stack>.toolbar>#btnTakhrij,html body .stack>.toolbar>#btnRuwat,html body .stack>.toolbar>#btnJumal{grid-column:span 3}
  html body .stack>.toolbar>#btnKhareeta,html body .stack>.toolbar>a#btnRuwatPdf,html body .stack>.toolbar>a#btnLongbookPdf{grid-column:span 4}
- html body .stack>.toolbar>#btnTasmieText{grid-column:1/-1}
 }
 @media(min-width:351px) and (max-width:374px){
  html body .stack>.toolbar>a#btnRuwatPdf,html body .stack>.toolbar>a#btnLongbookPdf{font-size:13px!important}
@@ -2855,6 +2827,7 @@ html body .stack>.toolbar>#btnTasmieText{order:3}
  html body .stack>.toolbar>#btnJumal,html body .stack>.toolbar>#btnKhareeta,
  html body .stack>.toolbar>a#btnRuwatPdf,html body .stack>.toolbar>a#btnLongbookPdf{grid-column:span 6}
 }
+html body .stack>.toolbar>#btnIndex{grid-column:1 / -1;grid-row:1}
 </style>
 <script id="uiPolishInit">
 (function(){
