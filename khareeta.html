@@ -363,7 +363,74 @@ html body #fc .fcTop{position:sticky;top:0;background:#f6f2e7;z-index:2}
 }
 </style>
 <style>@media screen{html body mark{box-shadow:none}}</style>
-<style id="fcMarkContrast">html body #fc mark{background:#f9e8b8;color:#26221b}</style></head>
+<style id="fcMarkContrast">html body #fc mark{background:#f9e8b8;color:#26221b}</style><style id="clearDoneCompact">
+html body .clrDone,html body .cdUI button,html body #miniBar button{touch-action:manipulation;-webkit-user-select:none;user-select:none}
+html body .clrDone{display:inline-flex;align-items:center;justify-content:center;gap:3px;flex:0 0 auto;min-height:36px;padding:2px 9px;margin:0;border:1px solid #b9ad96;border-radius:10px;background:#fff;color:#4b3d2c;font-size:14px;font-weight:700;line-height:1.3;white-space:nowrap;text-shadow:none;cursor:pointer;position:relative}
+html body .clrDone::after{content:"";position:absolute;inset:-4px 0}
+html body .sg>.clrDone{margin-inline-start:auto}
+html body .sg .sgn{min-width:0;overflow-wrap:anywhere}
+html body .ch2{flex-wrap:wrap;row-gap:4px}
+html body .bar #bClearBab{grid-column:1/-1;min-height:40px;background:#fff;color:#4b3d2c;font-size:15px}
+html body #bClearBab[hidden],html body #miniBar[hidden],html body #miniBar [hidden],html body .cdUI[hidden]{display:none!important}
+html body #miniBar{display:none;position:fixed;top:0;left:0;right:0;z-index:40;background:#f6f2e7;border-bottom:1px solid #cfc4ad;box-shadow:0 3px 12px rgba(43,38,32,.12);padding:calc(5px + env(safe-area-inset-top,0px)) max(8px,env(safe-area-inset-right,0px)) 5px max(8px,env(safe-area-inset-left,0px));direction:rtl}
+html body #miniBar.show{display:block}
+html body #miniBar .miniInner{max-width:1000px;margin:0 auto;display:flex;flex-direction:column;gap:4px}
+html body #miniBar .miniRow{display:flex;align-items:center;gap:4px;min-width:0}
+html body #miniBar button,html body #miniBar select,html body #miniBar input{min-width:0;height:40px;min-height:40px;border:1px solid #cfc4ad;border-radius:10px;background:#fff;color:#2b2620;font-family:inherit;font-size:15px;font-weight:700;line-height:1.2;padding:2px 5px;margin:0}
+html body #miniBar button{display:flex;align-items:center;justify-content:center;gap:3px;white-space:nowrap;cursor:pointer}
+html body #miniBar button:disabled{opacity:.4;cursor:default}
+html body #miniBar select{font-size:16px;flex:1 1 0;width:100%;text-overflow:ellipsis;padding:2px 6px}
+html body #miniBar .miniNav{flex:0 0 40px;font-size:23px}
+html body #miniBar .miniIcon{flex:0 0 40px;font-size:18px}
+html body #miniBar button.on{background:#26292e;border-color:#26292e;color:#fff}
+html body #miniBar .miniActions button{flex:1 1 auto;padding:2px 3px;font-size:14px}
+html body #miniBar .miniSearch input{flex:1;font-size:16px;font-weight:400;padding:2px 10px}
+html body #miniBar .miniSearch button{flex:0 0 auto;padding:2px 12px}
+html body #miniBar .miniMenu{position:absolute;top:100%;left:max(8px,env(safe-area-inset-left,0px));width:min(320px,calc(100% - 16px));background:#fff;border:1px solid #cfc4ad;border-radius:12px;box-shadow:0 8px 24px rgba(43,38,32,.2);padding:8px;display:flex;flex-direction:column;gap:6px}
+html body #miniBar .miniMenu button{width:100%;height:auto;min-height:44px;padding:6px 10px;white-space:normal}
+html body #miniBar .miniMenuNote{font-size:14px;color:#625a4d;line-height:1.5;margin:4px 0 0;text-align:center}
+@media screen{
+ html body header{position:relative}
+ html body #tree .sec,html body #tree .cl,html body #tree .sg,html body #tree .lf,html body #tree .hc-item,html body #tree .ch2,html body #tree .sh{scroll-margin-top:var(--mini-offset,104px)}
+ html{scroll-padding-top:0}
+}
+@media screen and (min-width:760px){
+ html body #miniBar .miniInner{flex-direction:row;flex-wrap:wrap;align-items:center;gap:6px}
+ html body #miniBar .miniTop{flex:1 1 380px}
+ html body #miniBar .miniActions{flex:1.35 1 460px}
+ html body #miniBar .miniSearch{order:5;flex:1 0 100%}
+}
+@media screen and (max-width:359px){
+ html body #miniBar .miniActions button{font-size:13px;padding:1px 2px;gap:1px}
+ html body #miniBar .miniActions .mi{display:none}
+ html body .clrDone{padding:2px 6px;font-size:13px}
+}
+html body #cdConfirm.cdUI{position:fixed;inset:0;z-index:1200;background:rgba(38,41,46,.38);display:flex;align-items:center;justify-content:center;padding:calc(16px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) calc(16px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));direction:rtl}
+html body #cdConfirm .cdDialog{background:#fffdf7;color:#2b2620;border:1px solid #d8ceb9;border-radius:18px;padding:18px;width:min(380px,100%);box-shadow:0 12px 40px rgba(0,0,0,.22);line-height:1.6}
+html body #cdConfirm h2{font-size:21px;margin:0 0 6px;line-height:1.4}
+html body #cdConfirm p{margin:0 0 16px;font-size:17px}
+html body #cdConfirm .cdActions{display:flex;gap:8px}
+html body #cdConfirm button{flex:1;min-height:44px;border-radius:12px;border:1px solid #b9ad96;background:#fff;color:#2b2620;font-size:17px;font-weight:700;padding:4px 10px}
+html body #cdConfirm #cdYes{background:#34312d;border-color:#34312d;color:#fff}
+html body #cdToast.cdUI{position:fixed;z-index:1100;bottom:calc(14px + env(safe-area-inset-bottom,0px));left:calc(50% );transform:translateX(-50%);width:min(440px,calc(100% - 20px));display:flex;align-items:center;justify-content:space-between;gap:10px;background:#2b2620;color:#fff;border-radius:14px;padding:8px 10px 8px 8px;box-shadow:0 6px 24px rgba(0,0,0,.25);direction:rtl;font-size:16px;line-height:1.4}
+html body #cdToast button{flex:0 0 auto;min-height:44px;min-width:72px;border:1px solid #fff;border-radius:10px;background:#fff;color:#2b2620;font-size:16px;font-weight:700;padding:3px 12px}
+html body.pr .clrDone,html body.pr #bClearBab,html body.pr #miniBar,html body.pr .cdUI{display:none!important}
+@media print{html body .clrDone,html body #bClearBab,html body #miniBar,html body .cdUI{display:none!important}}
+</style>
+<style id="clearDoneLayout">
+@media screen and (max-width:520px){
+ html body .ch2:has(> .clrDone) > .nm{flex:1 1 calc(100% - 40px)}
+ html body .ch2:has(> .clrDone) > [data-dn]{margin-inline-start:auto;font-size:14px}
+}
+@media screen and (min-width:760px) and (max-width:999px){
+ html body #miniBar .miniActions button{font-size:16px}
+}
+@media screen and (min-width:900px){
+ html body #miniBar .miniTop{flex:1 1 300px}
+ html body #miniBar .miniActions{flex:1.5 1 440px}
+}
+</style>
+</head>
 <body>
 <header>
  <div class="top"><h1>🗺️ خريطة العناقيد بأول كلمة<small id="st"></small></h1><a class="back" href="./">الرئيسية</a></div>
@@ -644,7 +711,7 @@ function upd(){document.querySelectorAll('.cl').forEach(cl=>{const L=cl.querySel
 tree.addEventListener('click',e=>{
  if(e.target.closest('.hc')){ckActivate(e);return}
  const cj=e.target.closest('.cfj');if(cj){jumpTo(cj.dataset.j);return}
- const ok=e.target.closest('.ok');if(ok){const lf=ok.closest('.lf'),n=lf.dataset.dk||lf.dataset.n;if(done[n])delete done[n];else done[n]=1;lf.classList.toggle('dn',!!done[n]);save();upd();return}
+ const ok=e.target.closest('.ok');if(ok){const lf=ok.closest('.lf'),n=lf.dataset.dk||lf.dataset.n;if(window.cdLoadDone)window.cdLoadDone();if(done[n])delete done[n];else done[n]=1;document.querySelectorAll('#tree .lf').forEach(l=>{if(l===lf||String(l.dataset.dk||l.dataset.n)===String(n))l.classList.toggle('dn',!!done[n])});save();upd();return}
  const chip=e.target.closest('.chip');if(chip){const c=document.getElementById(chip.dataset.j);c.classList.add('op');c.scrollIntoView({behavior:'smooth',block:'start'});return}
  const sh=e.target.closest('.sh');if(sh){sh.parentNode.classList.toggle('cl0');return}
  const sg=e.target.closest('.sg');if(sg){const closed=sg.classList.toggle('closed');sg.setAttribute('aria-expanded',closed?'false':'true');const ar=sg.querySelector('.sga');if(ar)ar.textContent=closed?'▸':'▾';return}
@@ -963,6 +1030,321 @@ function showBab(k,push){
  window.scrollTo(0,0);
  if(PR){document.querySelectorAll('.cl').forEach(c=>c.classList.add('op'));const t=document.createElement('div');t.innerHTML='<h1 style="text-align:center;color:#2b2620;margin:4mm 0 0;font-size:30px">خريطة '+NAMES[BAB-1]+'</h1><p style="text-align:center;color:#7a6e5c;margin:0">'+document.getElementById('st').textContent+'</p>';document.getElementById('ov').prepend(t);document.querySelector('#ov .lg').innerHTML=document.querySelector('#ov .lg').innerHTML.replace('اضغط على تخريج للانتقال إليه. ','')}
 }
+
+/* ---- مسح علامات الحفظ والشريط المختصر الثابت ---- */
+(function(){
+ if(PR)return;
+ const $=id=>document.getElementById(id);
+ const mainHeader=document.querySelector('body>header');
+ const keyOf=l=>String(l.dataset.dk||l.dataset.n);
+ const cardsIn=root=>[...(root?root.querySelectorAll('.lf'):[])];
+ const keysIn=root=>[...new Set(cardsIn(root).map(keyOf))];
+ const marked=root=>keysIn(root).filter(k=>!!done[k]);
+ const subRoot=g=>g.nextElementSibling&&g.nextElementSibling.classList.contains('sgb')?g.nextElementSibling:null;
+
+ function loadDone(){
+   try{
+     const raw=localStorage.getItem('khAH_done');
+     if(raw!==null){const d=JSON.parse(raw);if(d&&typeof d==='object'&&!Array.isArray(d))done=d;}
+   }catch(e){}
+ }
+
+ const chapterBtn=document.createElement('button');
+ chapterBtn.type='button';chapterBtn.id='bClearBab';chapterBtn.hidden=true;
+ chapterBtn.dataset.clear='chapter';chapterBtn.textContent='↺ مسح كل العلامات في هذا الباب';
+ document.querySelector('body>header .bar').appendChild(chapterBtn);
+
+ const mini=document.createElement('nav');
+ mini.id='miniBar';mini.hidden=true;mini.setAttribute('aria-label','أدوات الخريطة أثناء التصفح');
+ mini.innerHTML='<div class="miniInner">'+
+ '<div class="miniRow miniTop">'+
+ '<button type="button" class="miniNav" id="mPrev" aria-label="الباب السابق">›</button>'+
+ '<select id="mBab" aria-label="اختر باب الراوي"></select>'+
+ '<button type="button" class="miniNav" id="mNext" aria-label="الباب التالي">‹</button>'+
+ '<button type="button" class="miniIcon" id="mSearch" aria-label="بحث" aria-controls="mSearchRow" aria-expanded="false">🔍</button>'+
+ '<button type="button" class="miniIcon" id="mMenu" aria-label="المزيد من الأدوات" aria-controls="mMenuPanel" aria-expanded="false">⋯</button>'+
+ '</div>'+
+ '<div class="miniRow miniActions">'+
+ '<button type="button" id="mRev" aria-label="مراجعة"><span class="mi" aria-hidden="true">📖</span><span>مراجعة</span></button>'+
+ '<button type="button" id="mTest" aria-label="اختبرني"><span class="mi" aria-hidden="true">🙈</span><span>اختبرني</span></button>'+
+ '<button type="button" id="mCard" aria-label="بطاقة"><span class="mi" aria-hidden="true">🎲</span><span>بطاقة</span></button>'+
+ '<button type="button" id="mCf" aria-label="التشابهات"></button>'+
+ '<button type="button" id="mAll" aria-label="فتح الكل"></button>'+
+ '</div>'+
+ '<div class="miniRow miniSearch" id="mSearchRow" hidden><input id="mQ" type="search" enterkeyhint="search" placeholder="ابحث بكلمة من بداية الحديث…" aria-label="ابحث بكلمة من بداية الحديث"><button type="button" id="mSearchClose">إغلاق</button></div>'+
+ '</div>'+
+ '<div class="miniMenu" id="mMenuPanel" hidden><button type="button" id="mClear" data-clear="chapter">↺ مسح كل العلامات في هذا الباب</button><p class="miniMenuNote" id="mClearNote" hidden>لا توجد علامات حفظ في هذا الباب.</p></div>';
+ document.body.appendChild(mini);
+
+ const live=document.createElement('div');
+ live.id='cdLive';live.setAttribute('role','status');live.setAttribute('aria-live','polite');
+ document.body.appendChild(live);
+ const toast=document.createElement('div');
+ toast.id='cdToast';toast.className='cdUI';toast.hidden=true;
+ toast.innerHTML='<span id="cdMsg"></span><button type="button" id="cdUndo">تراجع</button>';
+ document.body.appendChild(toast);
+ const confirmBox=document.createElement('div');
+ confirmBox.id='cdConfirm';confirmBox.className='cdUI';confirmBox.hidden=true;
+ confirmBox.innerHTML='<div class="cdDialog" role="alertdialog" aria-modal="true" aria-labelledby="cdTitle" aria-describedby="cdDesc"><h2 id="cdTitle">مسح علامات الحفظ</h2><p id="cdDesc"></p><div class="cdActions"><button type="button" id="cdYes">مسح العلامات</button><button type="button" id="cdNo">إلغاء</button></div></div>';
+ document.body.appendChild(confirmBox);
+
+ let pending=null,undoData=null,undoTimer=null,searchOpen=false,optionsSig='',returnFocus=null;
+ let lastClearAt=0,lastClearX=0,lastClearY=0;
+
+ function setMenu(on){
+   $('mMenuPanel').hidden=!on;
+   $('mMenu').setAttribute('aria-expanded',String(on));
+   $('mMenu').classList.toggle('on',on);
+ }
+ function measure(){
+   let h=mini.hidden?0:mini.getBoundingClientRect().height;
+   if(!h){
+     // Keep navigation targets clear even when jumping from the top of the page.
+     const was=mini.hidden;
+     if(was){mini.style.visibility='hidden';mini.hidden=false;mini.classList.add('show');}
+     h=mini.getBoundingClientRect().height;
+     if(was){mini.hidden=true;mini.classList.remove('show');mini.style.visibility='';}
+   }
+   document.documentElement.style.setProperty('--mini-offset',Math.ceil(h+12)+'px');
+ }
+
+ function addClear(header,root,kind){
+   if(!header)return;
+   const count=marked(root).length;
+   let b=[...header.children].find(x=>x.classList.contains('clrDone'));
+   if(!count){if(b)b.remove();return;}
+   if(!b){
+     b=document.createElement('button');b.type='button';b.className='clrDone';
+     b.dataset.clear=kind;b.textContent='↺ مسح العلامات';
+     const cnt=kind==='cluster'?header.querySelector(':scope > .cnt'):null;
+     header.insertBefore(b,cnt||null);
+   }
+   const label=kind==='cluster'?'مسح العلامات في هذا العنقود':'مسح العلامات في هذه المجموعة';
+   b.setAttribute('aria-label',label+' ('+AR(count)+')');
+   b.title=label;
+ }
+
+ const baseUpd=upd;
+ upd=function(){
+   baseUpd();
+   tree.querySelectorAll('.cl').forEach(cl=>addClear(cl.querySelector(':scope > .ch2'),cl,'cluster'));
+   tree.querySelectorAll('.sg').forEach(g=>addClear(g,subRoot(g),'sub'));
+   const n=marked(tree).length;
+   chapterBtn.hidden=!n;
+   $('mClear').disabled=!n;
+   $('mClearNote').hidden=!!n;
+   syncMini();
+ };
+ window.cdLoadDone=loadDone;
+
+ function renderCards(){
+   tree.querySelectorAll('.lf').forEach(l=>l.classList.toggle('dn',!!done[keyOf(l)]));
+   upd();
+ }
+
+ function hideToast(){
+   clearTimeout(undoTimer);undoTimer=null;toast.hidden=true;undoData=null;
+ }
+ function closeConfirm(restore=true){
+   if(confirmBox.hidden)return;
+   confirmBox.hidden=true;pending=null;
+   if(restore&&returnFocus&&returnFocus.isConnected&&returnFocus.getClientRects().length)returnFocus.focus({preventScroll:true});
+   returnFocus=null;
+ }
+ function performClear(root,bab){
+   if(Number(bab)!==Number(BAB)||!root||!root.isConnected)return;
+   loadDone();
+   const keys=marked(root);
+   if(!keys.length){renderCards();return;}
+   const saved={};
+   keys.forEach(k=>{saved[k]=done[k];delete done[k];});
+   save();renderCards();
+   clearTimeout(undoTimer);
+   undoData=saved;
+   const msg='تم مسح علامات الحفظ ('+AR(keys.length)+')';
+   $('cdMsg').textContent=msg;live.textContent=msg;
+   toast.hidden=false;
+   undoTimer=setTimeout(hideToast,5000);
+ }
+ function requestClear(button,e){
+   loadDone();
+   const kind=button.dataset.clear;
+   let root=null,title='';
+   if(kind==='chapter'){root=tree;title='هذا الباب';}
+   else if(kind==='cluster'){
+     root=button.closest('.cl');
+     const h=root&&root.querySelector(':scope > .ch2');
+     const t=h&&(h.querySelector('.nm b')||h.querySelector('b'));
+     title='هذا العنقود'+(t?' «'+t.textContent.trim()+'»':'');
+   }else if(kind==='sub'){
+     const g=button.closest('.sg');root=g&&subRoot(g);
+     const t=g&&g.querySelector('.sgn');
+     title='هذه المجموعة'+(t?' «'+t.textContent.trim()+'»':'');
+   }
+   const n=root?marked(root).length:0;
+   if(!n){renderCards();setMenu(false);return;}
+   const bab=BAB;
+   setMenu(false);
+   lastClearAt=Date.now();lastClearX=e.clientX;lastClearY=e.clientY;
+   if(kind!=='chapter'&&n<=3){performClear(root,bab);return;}
+   pending={root,bab};returnFocus=button.id==='mClear'?$('mMenu'):button;
+   $('cdDesc').textContent='هل تريد مسح علامات الحفظ في '+title+'؟ عدد العلامات: '+AR(n)+'.';
+   $('cdNo').focus?.();
+   confirmBox.hidden=false;
+   $('cdNo').focus({preventScroll:true});
+ }
+
+ function undo(){
+   if(!undoData)return;
+   loadDone();
+   Object.keys(undoData).forEach(k=>{done[k]=undoData[k];});
+   save();hideToast();renderCards();
+   live.textContent='تمت استعادة علامات الحفظ';
+ }
+
+ function showSearch(on,focus=false){
+   searchOpen=on;$('mSearchRow').hidden=!on;
+   $('mSearch').setAttribute('aria-expanded',String(on));
+   $('mQ').value=$('q').value;
+   setMenu(false);syncMini();measure();
+   if(on&&focus)$('mQ').focus({preventScroll:true});
+ }
+
+ function syncMini(){
+   if(!mini)return;
+   const sig=babSel.options.length+'|'+babSel.value+'|'+(babSel.options.length?babSel.options[0].textContent:'');
+   if($('mBab').options.length!==babSel.options.length||(!optionsSig&&babSel.options.length)){
+     $('mBab').replaceChildren(...[...babSel.options].map((o,i)=>{const x=o.cloneNode(true);if(SHORTN[i])x.textContent=AR(i+1)+'. '+SHORTN[i];return x;}));
+   }
+   optionsSig=sig;
+   $('mBab').value=babSel.value;
+   $('mPrev').disabled=bPrev.disabled;$('mNext').disabled=bNext.disabled;
+   [['mRev','bRev'],['mTest','bTest'],['mCf','bCf']].forEach(([m,b])=>{
+     const on=$(b).classList.contains('on');
+     $(m).classList.toggle('on',on);$(m).setAttribute('aria-pressed',String(on));
+   });
+   $('mCf').hidden=$('bCf').style.display==='none';
+   $('mCf').textContent='⚠️ '+AR(cfCount);
+   $('mCf').setAttribute('aria-label','التشابهات ('+AR(cfCount)+')');
+   $('mCf').title='التشابهات';
+   $('mAll').textContent=allOpen?'⇕ طيّ الكل':'⇕ فتح الكل';
+   $('mAll').setAttribute('aria-label',allOpen?'طيّ الكل':'فتح الكل');
+   if(document.activeElement!==$('mQ'))$('mQ').value=$('q').value;
+   $('mSearch').classList.toggle('on',searchOpen||!!$('q').value.trim());
+ }
+
+ let raf=0;
+ function onScroll(){
+   raf=0;
+   const show=!!tree.querySelector('.sec')&&mainHeader.getBoundingClientRect().bottom<=0;
+   const was=!mini.hidden;
+   if(show!==was){
+     mini.hidden=!show;mini.classList.toggle('show',show);
+     if(show){syncMini();measure();}
+     else setMenu(false);
+   }
+ }
+ function schedule(){if(!raf)raf=requestAnimationFrame(onScroll);}
+
+ const baseShow=showBab;
+ showBab=function(k,push){
+   if(!confirmBox.hidden)closeConfirm(false);
+   setMenu(false);
+   const result=baseShow(k,push);
+   upd();syncMini();onScroll();
+   return result;
+ };
+
+ // Isolate all new controls from existing header and card handlers.
+ document.addEventListener('click',e=>{
+   const t=e.target instanceof Element?e.target:(e.target&&e.target.parentElement);
+   if(!t)return;
+   const clear=t.closest('[data-clear]');
+   const custom=t.closest('#miniBar,#cdConfirm,#cdToast');
+   if(!confirmBox.hidden){
+     e.preventDefault();e.stopImmediatePropagation();
+     if(t.closest('#cdYes')){const p=pending;closeConfirm(false);if(p)performClear(p.root,p.bab);}
+     else if(t.closest('#cdNo')||t===confirmBox)closeConfirm(true);
+     lastClearAt=Date.now();lastClearX=e.clientX;lastClearY=e.clientY;
+     return;
+   }
+   if(clear){
+     e.preventDefault();e.stopImmediatePropagation();
+     requestClear(clear,e);return;
+   }
+   if(custom){
+     e.stopPropagation();
+     if(t.closest('#cdUndo')){undo();return;}
+     const b=t.closest('button');
+     if(!t.closest('#mMenuPanel,#mMenu'))setMenu(false);
+     if(!b)return;
+     e.preventDefault();
+     const map={mPrev:'bPrev',mNext:'bNext',mRev:'bRev',mTest:'bTest',mCard:'bCard',mCf:'bCf',mAll:'bAll'};
+     if(map[b.id]){
+       $(map[b.id]).click();
+       syncMini();onScroll();measure();
+     }else if(b.id==='mSearch')showSearch(!searchOpen,!searchOpen);
+     else if(b.id==='mSearchClose'){showSearch(false);$('mSearch').focus({preventScroll:true});}
+     else if(b.id==='mMenu')setMenu($('mMenuPanel').hidden);
+     return;
+   }
+   setMenu(false);
+   // Prevent a double tap from toggling the header or card underneath a removed button.
+   if(e.detail>1&&Date.now()-lastClearAt<450&&Math.abs(e.clientX-lastClearX)<30&&Math.abs(e.clientY-lastClearY)<30&&t.closest('#tree')){
+     e.preventDefault();e.stopImmediatePropagation();
+   }
+ },true);
+
+ tree.addEventListener('keydown',e=>{
+   if(e.target.closest&&e.target.closest('.clrDone'))e.stopImmediatePropagation();
+ },true);
+ document.addEventListener('keydown',e=>{
+   if(!confirmBox.hidden){
+     if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();closeConfirm(true);}
+     else if(e.key==='Tab'){
+       e.preventDefault();e.stopImmediatePropagation();
+       (document.activeElement===$('cdYes')?$('cdNo'):$('cdYes')).focus();
+     }
+     return;
+   }
+   if(e.key==='Escape'){
+     if(!$('mMenuPanel').hidden){setMenu(false);$('mMenu').focus({preventScroll:true});}
+     else if(mini.contains(document.activeElement)&&searchOpen){showSearch(false);$('mSearch').focus({preventScroll:true});}
+   }
+ },true);
+
+ $('mBab').addEventListener('change',e=>{
+   babSel.value=e.target.value;babSel.dispatchEvent(new Event('change',{bubbles:true}));
+ });
+ $('mQ').addEventListener('input',e=>{
+   $('q').value=e.target.value;$('q').dispatchEvent(new Event('input',{bubbles:true}));
+ });
+ $('mQ').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('mQ').blur();}});
+ $('q').addEventListener('input',syncMini);
+
+ window.addEventListener('storage',e=>{
+   if(e.key==='khAH_done'||e.key===null){
+     if(e.newValue===null)done={};else loadDone();
+     renderCards();
+   }
+ });
+ window.addEventListener('pageshow',e=>{
+   if(e.persisted){loadDone();renderCards();}
+   schedule();
+ });
+ window.addEventListener('scroll',schedule,{passive:true});
+ window.addEventListener('resize',()=>{measure();schedule();},{passive:true});
+ if(window.ResizeObserver){
+   new ResizeObserver(()=>{if(!mini.hidden)measure();schedule();}).observe(mini);
+   new ResizeObserver(schedule).observe(mainHeader);
+ }
+ if(window.visualViewport)window.visualViewport.addEventListener('resize',schedule);
+ const fcp=document.getElementById('fc');
+ new MutationObserver(()=>{syncMini();schedule();}).observe(fcp,{attributes:true,attributeFilter:['class']});
+ upd();measure();onScroll();
+})();
+/* ---- نهاية أدوات المسح والشريط الثابت ---- */
+
 fetch('khareeta-all.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(J=>{
  ALLB=J.babs;NAMES=J.names;SHORTN=J.short;
  NAMES.forEach((nm,i)=>{const o=document.createElement('option');const nb=babN(ALLB[i+1]);o.value=String(i+1);o.textContent=AR(i+1)+'. '+nm+' ('+cntH(nb)+')';babSel.appendChild(o)});
