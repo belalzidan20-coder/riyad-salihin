@@ -175,7 +175,7 @@ html.phone .toolbar #btnJump{min-height:46px;padding:10px 16px;font-size:15px;fo
   </aside>
   <main>
     <div class="stack">
-    <div class="appLogoWrap" id="appLogoWrap" aria-hidden="true"><img class="appLogo" src="icon-1024.png" alt="" width="1024" height="1024" decoding="async"></div>
+    <div class="appLogoWrap" id="appLogoWrap" aria-hidden="true"><img class="appLogo" src="logo-calligraphy.webp" alt="" width="935" height="330" decoding="async"></div>
     <div class="toolbar">
       <label class="jumpbox">
         <span>انتقل إلى حديث</span>
@@ -2696,5 +2696,231 @@ html body .barmini i{background:var(--pri)}
 })();
 </script>
 <script src="ruwat-recite.js"></script>
+<style id="uiPolish">
+:root{color-scheme:light;--ui-ink:#26292e;--ui-paper:#f6f2e7;--ui-line:#dcd2bc;--ui-muted:#625a4d;--ui-radius:14px}
+html{color-scheme:light;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+button,select,input,textarea{font-family:inherit}
+button{touch-action:manipulation}
+:focus-visible{outline:3px solid #6b5433;outline-offset:2px}
+::placeholder{color:#6d6558;opacity:1}
+img{max-width:100%}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important}}
+
+html body{background:var(--ui-paper);color:#2a2a28}
+html body .stack::after{flex:1 1 0%}
+html body .toolbar{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:8px 2px 2px!important;align-items:stretch!important}
+html body .toolbar>button,html body .toolbar>a#btnRuwatPdf{display:flex!important;align-items:center;justify-content:center;gap:6px;min-width:0;min-height:48px;width:100%;margin:0;padding:6px 8px!important;border-radius:14px!important;background:#fff!important;color:#26292e!important;border:1px solid var(--ui-line)!important;border-right:4px solid #8f7349!important;box-shadow:0 1px 3px rgba(38,41,46,.07);font-family:Cairo,system-ui,sans-serif;font-size:15px!important;font-weight:700;line-height:1.35;text-align:center;white-space:normal;text-decoration:none}
+html body .toolbar>#btnIndex{grid-column:1/-1;background:#26292e!important;color:#fff!important;border-color:#26292e!important;min-height:48px}
+html body .toolbar>#btnQuiz{border-right-color:#4b4e54!important}
+html body .toolbar>#btnTakhrij{border-right-color:#4b4e54!important}
+html body .toolbar>#btnRuwat,html body .toolbar>#btnJumal,html body .toolbar>#btnKhareeta,html body .toolbar>#btnRuwatPdf{border-right-color:#8f7349!important}
+html body .toolbar>#btnTasmieText{grid-column:1/-1;min-height:44px;background:#eeece6!important;border:1px solid #cfc8b9!important;color:#26292e!important}
+
+html body .toolbar>#modeHide,html body .toolbar>#modeHint,html body .toolbar>#modeShow{display:none!important}
+html body .toolbar>.jumpbox{grid-column:1/-1;display:flex!important;flex-wrap:nowrap;gap:6px;width:100%;min-width:0;padding:6px;background:#fff;border:1px solid var(--ui-line);border-radius:14px;box-shadow:0 1px 3px rgba(38,41,46,.07)}
+html body .toolbar .jumpbox>span{display:none!important}
+html body .toolbar .jumpbox #jumpNum{flex:0 0 72px;width:72px!important;min-width:0;min-height:44px;padding:4px 6px;text-align:center}
+html body .toolbar .jumpbox #jumpSel{flex:1 1 0;width:0!important;min-width:0;min-height:44px;padding:4px 8px;text-overflow:ellipsis}
+html body .toolbar .jumpbox input,html body .toolbar .jumpbox select{border:1px solid #cfc4ad;border-radius:10px;background:#fffdf7;color:#26292e}
+html body .toolbar .jumpbox #btnJump{grid-column:auto}
+html body .toolbar>.jumpbox #btnJump{flex:0 0 auto}
+html body .toolbar .jumpbox #btnJump{min-height:44px;padding:6px 14px;background:#26292e!important;color:#fff!important;border:1px solid #26292e;border-radius:10px;font-weight:700;white-space:nowrap}
+html body #appLogoWrap.appLogoWrap{display:flex!important;flex:0 0 auto!important;position:relative;height:68px;min-height:68px;width:100%;padding:0;align-items:center;justify-content:center;margin:0 0 2px;overflow:hidden}
+html body #appLogoWrap .appLogo{position:static;display:block;width:auto;height:68px;max-width:100%;max-height:68px;object-fit:contain;border-radius:0;mix-blend-mode:multiply}
+html body #smBar{flex:0 0 auto;margin:8px 0 6px;padding:0 2px;gap:8px;flex-wrap:nowrap}
+html body #smPickBtn{min-height:50px;border-radius:14px;box-shadow:0 1px 4px rgba(38,41,46,.16)}
+html body #smPickBtn .smNow{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.45}
+html body #smMemoBtn{font-size:14px;padding:6px 10px;line-height:1.3;color:#5d4726}
+html body #smMemo{font-family:Amiri,serif;font-size:25px;line-height:1.8;padding:8px 14px;background:#fffdf7;border:1px solid #e0d6c0;border-right:4px solid #8f7349;border-radius:12px;color:#26292e;margin:4px 0 0}
+html body #smMemo .smStartLabel{display:block;font:600 13px/1.5 Cairo,sans-serif;color:#625a4d}
+html body .stack>.meta{padding:6px 2px 4px!important}
+html body .stack>.meta:has(+#smMemo:not([style*="display: none"]):not([style*="display:none"])){padding-bottom:4px!important}
+html body #ch{font-size:14px;line-height:1.6;color:#4e463a!important;text-align:center;justify-content:center}
+html.smBook body #ch #unused{color:inherit}
+html body #ch .smCnt,html body #smOverlay .smSc{color:#625a4d}
+html body .stack>.stage{border-radius:14px;background:#fff;border:1px solid #e5dcc8;box-shadow:0 1px 4px rgba(38,41,46,.06);padding:0!important}
+html.smBook body .stack .sheet{padding:8px 12px 12px!important;border-radius:14px!important;overflow:hidden}
+html body .dock{background:#f6f2e7;border-top:1px solid #dcd2bc;padding:6px 0 max(6px,env(safe-area-inset-bottom,0px))!important;gap:6px;margin-top:0}
+html body #micRow>#btnMic{padding:8px 6px;letter-spacing:0}
+html body #micRow>#btnPrevH,html body #micRow>#btnNextH{border:1.5px solid #dcd2bc;box-shadow:none}
+html body .dock>#modeShow,html body .dock>#btnShowWord{border-radius:16px;box-shadow:none}
+html body .dock>#btnShowWord{border:1.5px solid #cfc4ad}
+html body .dock>#cnt{font-size:13px;line-height:22px;color:#5d5548;font-variant-numeric:tabular-nums}
+html body .dock>.prog{height:7px}
+html body #idxOverlay #idxPanel,html body #smOverlay #smPickBody{width:100%;max-width:900px;margin-left:auto;margin-right:auto}
+html body #idxPanel .tbk>summary,html body #idxPanel .tch>summary{padding-top:12px;padding-bottom:12px;min-height:44px}
+html body #idxPanel .hitem small,html body #idxPanel .hit small{color:#625a4d}
+html body #idxQ{border:1px solid #cfc4ad;min-height:48px}
+html body #smOverlay .smH{padding-top:max(8px,env(safe-area-inset-top,0px));padding-bottom:8px}
+html body #smOverlay .smBab .smBt{color:#26292e}
+html body #smOverlay .smBab .smBc{color:#3d3426}
+html body #smOverlay .smPrev{color:#625a4d}
+@media(min-width:600px){
+ html body .stack>.toolbar{grid-template-columns:repeat(3,minmax(0,1fr))}
+ html body .toolbar>#btnIndex{grid-column:1/-1}
+ html body .toolbar>.jumpbox>span{display:inline!important;flex:0 0 auto;padding:0 6px}
+ html body #appLogoWrap.appLogoWrap,html body #appLogoWrap .appLogo{height:88px;max-height:88px}
+ html body #appLogoWrap.appLogoWrap{min-height:88px;max-height:none}
+}
+@media(min-width:901px){
+ html body .layout{display:flex!important;flex-direction:column;width:100%;max-width:980px;margin:0 auto;flex:1;min-height:0}
+ html body .layout>main{flex:1;min-height:0;overflow:hidden;width:100%}
+ html body .layout .stack{flex:1 1 auto;display:flex;flex-direction:column;width:100%;min-height:0;overflow:auto}
+ html body .dock{position:relative;bottom:auto;flex:0 0 auto;width:100%}
+ html body #idxOverlay #idxPanel{inset:0;margin:auto}
+ html body .stack>.stage:not(:has(.smHN)){background:#fff}
+}
+@media(max-height:500px){
+ html body #appLogoWrap.appLogoWrap{display:none!important}
+}
+@media(max-width:350px){
+ html body .toolbar>button,html body .toolbar>a#btnRuwatPdf{font-size:13px!important;padding:5px 4px!important;gap:3px}
+ html body .toolbar .jumpbox #jumpNum{flex-basis:58px}
+}
+
+html body .dock>#credit.devCredit{grid-column:1/-1;width:100%;display:flex!important;align-items:center;justify-content:space-between;gap:4px 10px;flex-wrap:wrap;margin:2px 0 0;padding:6px 10px!important;border:1px solid #e0d6c0;border-radius:12px;background:#fffdf7;color:#3d3426!important;font-size:12px!important;line-height:1.45!important;opacity:1!important;text-align:right!important}
+html body #credit .devName{font-weight:700}
+html body #credit a,html body .devCard a{direction:ltr;unicode-bidi:isolate;color:#304b68;text-decoration:none;font-weight:600;user-select:text;-webkit-user-select:text;overflow-wrap:anywhere}
+html body #credit a{display:inline-flex;align-items:center;min-height:28px}
+html body .devCard{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;margin:14px 0 8px;padding:14px 16px;border:1px solid #e0d6c0;border-top:3px solid #8f7349;border-radius:16px;background:#fffdf7;color:#2a2a28;font-family:Cairo,system-ui,sans-serif;flex:0 0 auto;line-height:1.6}
+html body .devCard h2{font:700 17px/1.5 Amiri,Cairo,serif!important;margin:0 0 2px;color:#26292e}
+html body .devCard p{margin:0;font-size:14px}
+html body .devCard a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:6px 12px;border:1px solid #dcd2bc;border-radius:12px;background:#f6f2e7;font-size:13px;max-width:100%}
+@media(max-width:600px){html body .dock>#credit.devCredit{justify-content:center;text-align:center!important;padding:4px 8px!important;gap:0 8px}html body #credit a{min-height:24px}html body .devCard a{width:100%}}
+
+
+html body #appLogoWrap .appLogo{mix-blend-mode:normal}
+@media(max-width:599px){
+ html body .stack>.toolbar>#btnIndex{grid-column:1 / 2;grid-row:1}
+ html body .stack>.toolbar>#btnTasmieText{grid-column:2 / 3;grid-row:1;min-height:48px}
+ html body .stack>.toolbar{gap:6px;padding-top:4px!important}
+ html body #appLogoWrap.appLogoWrap{height:60px;min-height:60px}
+ html body #appLogoWrap .appLogo{height:60px;max-height:60px;width:auto}
+ html body #smBar{margin:6px 0 4px}
+ html body #smPickBtn,html body #smMemoBtn{min-height:46px}
+ html body .toolbar>.jumpbox{padding:4px}
+}
+@media(max-height:500px){html body #appLogoWrap.appLogoWrap{display:none!important}}
+
+html body #credit.devCredit{gap:2px 10px!important}
+@media(max-width:599px){
+ html body #credit.devCredit{flex-wrap:nowrap;justify-content:space-between;text-align:right!important;font-size:11.5px!important}
+ html body #credit .devName{flex:1 1 auto;line-height:1.5}
+ html body #credit a{flex:0 0 auto;font-size:11px;min-height:32px;padding:0 2px}
+}
+@media(max-width:350px){
+ html body #credit.devCredit{flex-wrap:wrap;justify-content:center}
+ html body #credit .devName{text-align:center}
+}
+html body #ch .smTk,html body #smOverlay .smTk{font-weight:700}
+
+@media(max-width:599px){
+ html body .dock>#credit.devCredit{flex-direction:column;flex-wrap:nowrap;justify-content:center;align-items:center;gap:0!important;text-align:center!important;padding:3px 8px!important;font-size:12px!important;line-height:1.4!important}
+ html body #credit .devName{flex:0 0 auto;text-align:center;line-height:1.5}
+ html body #credit a{flex:0 0 auto;font-size:12px;min-height:22px;line-height:1.3;padding:0}
+}
+</style>
+<script id="uiPolishInit">
+(function(){
+ function sync(){
+  var st=document.getElementById('uiPolish');
+  if(st&&document.body.lastElementChild!==st)document.body.appendChild(st);
+ }
+ var rec=document.querySelector('script[src="ruwat-recite.js"]');
+ var name='إعداد وتطوير: بلال حسام عبدالخالق زيدان';
+ function fill(host,cls){
+  host.className=(host.className?host.className+' ':'')+cls;
+  var n=document.createElement('span');n.className='devName';n.textContent=name;
+  var a=document.createElement('a');a.href='mailto:belalzidan20@gmail.com';a.dir='ltr';a.textContent='belalzidan20@gmail.com';
+  return [n,a];
+ }
+ function init(){
+  sync();
+  var cr=document.getElementById('credit'),dk=document.querySelector('.dock');
+  if(!cr&&dk){cr=document.createElement('div');cr.id='credit';dk.appendChild(cr);}
+  if(cr&&!cr.classList.contains('devCredit')){
+   cr.removeAttribute('style');cr.textContent='';
+   fill(cr,'devCredit').forEach(function(e){cr.appendChild(e)});
+  }
+  var fields={jumpNum:'رقم الحديث الأصلي',jumpSel:'اختر الحديث من القائمة'};
+  Object.keys(fields).forEach(function(id){var e=document.getElementById(id);if(e&&!e.hasAttribute('aria-label'))e.setAttribute('aria-label',fields[id]);});
+  var cnt=document.getElementById('cnt');if(cnt)cnt.setAttribute('dir','ltr');
+  function tags(){}
+  tags();
+ }
+ init();
+ // The recitation script is loaded before this script and injects its own stylesheet.
+ sync();
+ document.addEventListener('DOMContentLoaded',init,{once:true});
+ var dock=document.querySelector('.dock');
+ if(dock){
+   new MutationObserver(function(){
+     var cr=document.getElementById('credit');
+     if(cr&&!cr.classList.contains('devCredit'))init();
+   }).observe(dock,{childList:true});
+ }
+
+})();
+</script>
+<script>
+(function(){
+ function rgb(c){const m=String(c).match(/rgba?[(]([^)]+)[)]/);return m?m[1].split(/[, /]+/).filter(Boolean).map(Number):null;}
+ function lum(c){return c.slice(0,3).map(v=>{v/=255;return v<=.04045?v/12.92:Math.pow((v+.055)/1.055,2.4)}).reduce((a,v,i)=>a+v*[.2126,.7152,.0722][i],0);}
+ function contrast(a,b){const x=lum(a),y=lum(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05);}
+ function fix(e){
+   if(e.dataset.uiContrast)return;
+   const cs=getComputedStyle(e),fg=rgb(cs.color);
+   let bg=rgb(cs.backgroundColor);
+   const gradient=cs.backgroundImage.includes('gradient');
+   if(!fg)return;
+   if(gradient){
+     if(e.matches('.tk,.smTk')){
+       e.dataset.uiContrast='1';
+       e.style.setProperty('box-shadow','inset 0 0 0 100px rgba(0,0,0,.42)');
+       e.style.setProperty('background-color', 'transparent');
+       // Keep the original gradient colors visible on a colored side strip.
+       const original=e.getAttribute('style')||'';
+       const bgm=e.style.background||e.style.backgroundImage;
+       e.style.setProperty('box-shadow','none');
+       e.style.backgroundImage='none';
+       e.style.backgroundColor='#fffdf7';
+       e.style.color='#2a2a28';
+       e.style.border='1px solid #8f8a84';
+       e.style.borderInlineStart='6px solid #8f8a84';
+       if(bgm)e.style.backgroundImage=bgm.replace(/linear-gradient/g,'linear-gradient');
+       if(bgm){
+         e.style.backgroundImage=bgm;
+         e.style.backgroundSize='100% 4px';
+         e.style.backgroundRepeat='no-repeat';
+         e.style.backgroundPosition='bottom';
+       }
+     }
+     return;
+   }
+   if(!bg||bg.length>3&&bg[3]===0)bg=[255,255,255,1];
+   if(contrast(fg,bg)<4.3){
+     e.dataset.uiContrast='1';
+     if(lum(fg)>lum(bg)){
+       // White text on a light colored badge: darken the badge text instead.
+       e.style.setProperty('color','#2a2a28','important');
+       if(contrast([42,42,40],bg)<3.5){
+          e.style.backgroundColor='#fffdf7';
+          e.style.color='#2a2a28';
+          e.style.setProperty('background-color','#f6f2e7');
+       }
+     }else{
+       let c=fg.slice(0,3);
+       for(let i=0;i<12&&contrast(c,bg)<4.6;i++)c=c.map(v=>Math.round(v*.86));
+       e.style.setProperty('color','rgb('+c.join(',')+')','important');
+     }
+   }else e.dataset.uiContrast='1';
+ }
+ function scan(){document.querySelectorAll('.tk,.smTk,.memo .mnum,.hn').forEach(fix)}
+ let pending=false;
+ new MutationObserver(()=>{if(pending)return;pending=true;requestAnimationFrame(()=>{pending=false;scan();});}).observe(document.body,{childList:true,subtree:true});
+ scan();
+})();
+</script>
+
 </body>
 </html>

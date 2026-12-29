@@ -54,7 +54,158 @@
     for (var k = 0; k < b.s.length; k++) if (b.s[k].t === tk) return b.s[k];
     return null;
   }
-  function openingFor(n) { return (play && play.openings && play.openings[n]) || ""; }
+var syncInstalled = false;
+  /* ترتيب التسميع حسب خريطة العناقيد — قراءة فقط من بياناتها.
+     تبقى الأحاديث المدمجة في الخريطة ضمن التسميع، وتأتي مباشرة بعد الحديث الذي يجمعها. */
+  var mapCards = {}, mapMerged = {}, mapSections = {}, mapLoaded = false;
+  function plainMap(v) {
+    var t = document.createElement("template");
+    t.innerHTML = String(v == null ? "" : v).replace(/<br[^>]*>/gi, " ");
+    return t.content.textContent || "";
+  }
+  function applyMapOrder(j) {
+    if (!j || !j.babs || !play) throw new Error("map data unavailable");
+    mapCards = {}; mapMerged = {}; mapSections = {};
+    var ranks = {}, positions = {};
+    Object.keys(j.babs).sort(function (a, b) { return +a - +b; }).forEach(function (bk) {
+      var b = j.babs[bk], order = 0;
+      var secs = isMapRuwat(b) ? b.nr.reduce(function (a, nr) { return a.concat(nr.s); }, []) : b;
+      ranks[bk] = {}; positions[bk] = {};
+      secs.forEach(function (sec) {
+        var hs = sec.cl ? sec.cl.reduce(function (a, c) { return a.concat(c.L); }, []) : (sec.L || []);
+        hs.forEach(function (h) {
+          var n = String(h.n), rank = order++;
+          if (!mapCards[n]) mapCards[n] = { h: h, bab: +bk, tk: sec.t };
+          var sk = (+bk) + "|" + sec.t + "|" + n;
+          if (!mapSections[sk]) mapSections[sk] = h;
+          var tk = sec.t;
+          if (!ranks[bk][tk]) ranks[bk][tk] = {};
+          if (ranks[bk][tk][n] == null) ranks[bk][tk][n] = rank;
+          var merged = (h.includes || []).map(String);
+          (h.variants || []).forEach(function (v) { if (v && v.n != null) merged.push(String(v.n)); });
+          merged.forEach(function (m, mi) {
+            if (!mapMerged[m]) mapMerged[m] = h;
+            if (ranks[bk][tk][m] == null) ranks[bk][tk][m] = rank + (mi + 1) / 1000;
+          });
+        });
+      });
+    });
+    var elsewhere = {};
+    Object.keys(ranks).forEach(function (bk) {
+      Object.keys(ranks[bk]).forEach(function (tk) {
+        Object.keys(ranks[bk][tk]).forEach(function (n) {
+          if (!elsewhere[n]) elsewhere[n] = [];
+          elsewhere[n].push({ bk: bk, tk: tk, rank: ranks[bk][tk][n] });
+        });
+      });
+    });
+    play.babs.forEach(function (b) {
+      var br = ranks[String(b.i)]; if (!br) return;
+      b.s.forEach(function (sec) {
+        var rr = Object.assign({}, br[sec.t] || {});
+        sec.hs.forEach(function (n) {
+          if (rr[String(n)] != null) return;
+          var locs = elsewhere[String(n)] || [];
+          for (var li = 0; li < locs.length; li++) {
+            var loc = locs[li], other = ranks[loc.bk][loc.tk];
+            var next = null, prev = null;
+            sec.hs.forEach(function (m) {
+              var om = other[String(m)];
+              if (om == null || rr[String(m)] == null || String(m) === String(n)) return;
+              if (om > loc.rank) {
+                if (!next || om < next.o) next = { o: om, r: rr[String(m)] };
+              } else if (om < loc.rank) {
+                if (!prev || om > prev.o) prev = { o: om, r: rr[String(m)] };
+              }
+            });
+            if (prev) { rr[String(n)] = prev.r + 0.0001; break; }
+            if (next) { rr[String(n)] = next.r - 0.0001; break; }
+          }
+        });
+        sec.hs = sec.hs.map(function (n, i) {
+          return { n: n, i: i, rank: rr[String(n)] };
+        }).sort(function (a, b2) {
+          var ar = a.rank == null ? Infinity : a.rank;
+          var br2 = b2.rank == null ? Infinity : b2.rank;
+          return ar === br2 ? a.i - b2.i : ar - br2;
+        }).map(function (x) { return x.n; });
+      });
+    });
+    mapLoaded = true;
+
+    /* مزامنة عدّاد التسميع بعد الانتقال إلى حديث برقمه الأصلي. */
+    if (!syncInstalled) {
+      syncInstalled = true;
+      ["click", "change", "keydown"].forEach(function (ev) {
+        document.addEventListener(ev, function () { setTimeout(syncCurrent, 0); });
+      });
+      var box = $("box");
+      if (box) new MutationObserver(syncCurrent).observe(box, { childList: true });
+    }
+  }
+  function isMapRuwat(b) { return b && !Array.isArray(b) && b.mode === "ruwat"; }
+  function syncCurrent() {
+    if (!play || !pl || !mapLoaded) return;
+    var data = window.__tarteelDATA, get = window.__tarteelGetIdx;
+    if (!data || !get || !data[get()]) return;
+    var n = data[get()].n;
+    if (pl.hs[pl.i] === n) return;
+    var found = locate(n);
+    if (!found) { pl = null; refreshFreeMeta(); return; }
+    var section = secOf(found.bab, found.tk);
+    if (!section) return;
+    pl = { bab: found.bab.i, tk: found.tk, hs: section.hs, i: section.hs.indexOf(n) };
+    refreshMeta();
+  }
+  function refreshFreeMeta() {
+    var pick = $("smPickBtn"), memo = $("smMemo"), mb = $("smMemoBtn");
+    if (pick) pick.innerHTML = '<span class="smNow">اختر بابًا للتسميع</span><span class="smNowP">☰</span>';
+    if (memo) { memo.textContent = ""; memo.style.display = "none"; }
+    if (mb) mb.style.display = "none";
+  }
+  function threeWords(text) {
+    var tokens = String(text || "").trim().split(new RegExp("[" + String.fromCharCode(9, 10, 13, 32, 160) + "]+")); var out = [];
+    for (var i = 0; i < tokens.length && out.length < 3; i++) {
+      var token = tokens[i];
+      if (!/[؀-ۿA-Za-z0-9]/.test(token)) {
+        if (out.length && token.indexOf("»") >= 0) break;
+        continue;
+      }
+      while (token.length && "«“( ".indexOf(token[0]) >= 0) token = token.slice(1);
+      while (token.length && "»”)".indexOf(token[token.length - 1]) >= 0) token = token.slice(0, -1);
+      if (token) out.push(token);
+    }
+    if (out.length) {
+      while (out[out.length - 1].length && "،,؛;".indexOf(out[out.length - 1].slice(-1)) >= 0) {
+        out[out.length - 1] = out[out.length - 1].slice(0, -1);
+      }
+    }
+    return out.join(" ");
+  }
+  function openingFor(n) {
+    var own = (play && play.openings && play.openings[n]) || "";
+    if (mapLoaded) {
+      var rec = mapCards[String(n)];
+      var found = locate(+n);
+      if (found) {
+        var exact = mapSections[found.bab.i + "|" + found.tk + "|" + n];
+        if (exact) rec = { h: exact };
+      }
+      if (rec && plainMap(rec.h.o).trim()) {
+        var h = rec.h;
+        var start = plainMap(h.o), rest = plainMap(h.r);
+        return threeWords(start + " " + rest.split("»")[0]);
+      }
+      /* الأحاديث المدمجة في الخريطة لها بداية خاصة بها. */
+      if (own) return threeWords(own);
+      if (mapMerged[String(n)]) {
+        var host = mapMerged[String(n)];
+        return threeWords(plainMap(host.o) + " " + plainMap(host.r).split("»")[0]);
+      }
+    }
+    return threeWords(own);
+  }
+
   function memoFor(n) {
     if (!pl) return null;
     var sents = play.memos[pl.bab + "|" + pl.tk] || [];
@@ -113,7 +264,7 @@
     var memo = $("smMemo");
     if (memo) {
       var sent = openingFor(n);
-      memo.innerHTML = sent ? '<span class="smRng">' + arn((play.seq && play.seq[n]) || "") + '</span> ' + esc(sent) : "";
+      memo.innerHTML = sent ? '<span class="smStartLabel">بداية الحديث</span>' + esc(sent) : "";
       memo.style.display = (sent && memoOn) ? "block" : "none";
       var mb = $("smMemoBtn"); if (mb) { mb.style.display = sent ? "" : "none"; mb.classList.toggle("on", memoOn); }
     }
@@ -194,6 +345,11 @@
     var ov = $("smOverlay");
     if (ov) ov.classList.remove("on");
   }
+  function resumeIndex(saved) {
+    var sec = secOf(babOf(+saved.bab), saved.tk);
+    var ix = sec ? sec.hs.indexOf(+saved.n) : -1;
+    return ix >= 0 ? ix : (saved.i || 0);
+  }
   function openPicker(level, babI) {
     var ov = $("smOverlay"); if (!ov) return;
     ov.classList.add("on");
@@ -204,7 +360,7 @@
       if (saved && saved.bab) {
         var sb = babOf(saved.bab);
         if (sb) html += '<button type="button" class="smResume" data-resume="1">متابعة: ' +
-          esc(sb.name) + " · " + esc(saved.tk) + " · " + arn((saved.i || 0) + 1) + "</button>";
+          esc(sb.name) + " · " + esc(saved.tk) + " · " + arn(resumeIndex(saved) + 1) + "</button>";
       }
       for (var i = 0; i < play.babs.length; i++) {
         var b = play.babs[i];
@@ -449,8 +605,22 @@
     }, 25);
   }
 
-  fetch(PLAY_URL).then(function (r) { return r.json(); }).then(function (data) {
-    play = data;
-    whenReady(start);
+  var playRequest = fetch(PLAY_URL).then(function (r) {
+    if (!r.ok) throw new Error("ruwat-play " + r.status);
+    return r.json();
+  });
+  var mapRequest = fetch("khareeta-all.json").then(function (r) {
+    if (!r.ok) throw new Error("khareeta-all " + r.status);
+    return r.json();
+  }).catch(function (e) { console.warn("khareeta-all", e); return null; });
+  Promise.all([playRequest, mapRequest]).then(function (data) {
+    play = data[0];
+    whenReady(function () {
+      if (data[1]) {
+        try { applyMapOrder(data[1]); }
+        catch (e) { console.warn("map order", e); }
+      }
+      start();
+    });
   }).catch(function (e) { console.warn("ruwat-play", e); });
 })();

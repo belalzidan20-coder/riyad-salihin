@@ -217,7 +217,153 @@ body.pr .varbox{font-size:13px;line-height:1.6;padding:3px 8px}
 .nrw .lv{margin-right:16px}
 body.pr .nrw .tkh .ch{display:none}
 </style>
-</head>
+<link rel="icon" href="icon-192.png"><meta name="theme-color" content="#f6f2e7">
+<style id="uiPolish">
+:root{color-scheme:light}
+html{color-scheme:light;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+html body button,html body select,html body input,html body textarea{font-family:inherit}
+button{touch-action:manipulation}
+html body :focus-visible{outline:3px solid #6b5433;outline-offset:2px}
+html body ::placeholder{color:#6d6558;opacity:1}
+@media(prefers-reduced-motion:reduce){html body *{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important}}
+
+@media screen{
+html body{background:#f6f2e7}
+html body header{background:rgba(246,242,231,.98);padding:max(6px,env(safe-area-inset-top,0px)) max(10px,env(safe-area-inset-right,0px)) 8px max(10px,env(safe-area-inset-left,0px))}
+html body header>*{max-width:860px;margin-left:auto;margin-right:auto}
+html body header input#q{display:block}
+html body main{max-width:860px}
+html body .top{gap:10px;min-height:44px}
+html body .top h1{font-size:21px;line-height:1.35;min-width:0}
+html body .top h1 small{font-size:14px;color:#625a4d;line-height:1.45}
+html body .back{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:76px;flex:0 0 auto;border:1px solid #cfc4ad;border-radius:12px;font-size:16px;line-height:1.3}
+html body .pick,html body .bar{margin-top:6px}
+html body .pick button,html body .pick select,html body .bar button{min-height:44px;border:1px solid #cfc4ad;border-radius:12px}
+html body .pick button:disabled{opacity:.45}
+html body .bar{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+html body .bar button{min-width:0;padding:4px 5px;font-size:16px;line-height:1.3;display:flex;align-items:center;justify-content:center;gap:4px;text-align:center}
+html body .bar #bRev,html body .bar #bTest,html body .bar #bCard{grid-column:span 2}
+html body .bar #bCf{grid-column:span 3}
+html body .bar #bAll{grid-column:span 3}
+html body .bar button.on{background:#26292e;border-color:#26292e;color:#fff}
+html body #q{min-height:46px;margin-top:6px!important;border:1px solid #cfc4ad;border-radius:12px;font-size:17px}
+html body #ov{padding:8px}
+html body #ov .lg{font-size:15px;color:#5f574b;line-height:1.9;padding:4px 8px 8px}
+html body #ov .uiLegend{margin-top:4px}
+html body #ov .uiLegend summary{cursor:pointer;min-height:40px;display:list-item;list-style-position:inside;padding:7px 0;font-weight:700;color:#3d3426}
+html body .sh{min-height:56px;padding:10px 14px}
+html body .sh>h2,html body .sh>.ic,html body .sh>.ch,html body .nrw .tkh>b,html body .nrw .tkh>.cnt,html body .nrw .tkh>.ch,html body .nrw .tkh>.dn{text-shadow:0 1px 2px rgba(0,0,0,.85),0 0 3px rgba(0,0,0,.7)}
+html body .sh h2 small{opacity:1;font-size:14px}
+html body .chip{display:inline-flex;align-items:center;min-height:40px;padding:3px 10px;color:#2b2620!important;line-height:1.5;font-size:15px;border-radius:12px}
+html body .ch2{min-height:48px;padding:8px 10px}
+html body .ch2 .nm{min-width:0}
+html body .ch2 .nm i{color:#5f574b;font-size:14px}
+html body .ch2 .cnt{text-shadow:0 1px 2px rgba(0,0,0,.85),0 0 3px rgba(0,0,0,.7);flex:0 0 auto}
+html body .sg{align-items:center;min-height:40px;padding:5px 10px}
+html body .lf{padding:8px 8px}
+html body .lf .row{gap:7px}
+html body .lf .o{min-width:0;overflow-wrap:break-word}
+html body .lf .ok{width:36px;height:36px;min-width:36px;color:#817867;border:1.5px solid #a99e88;position:relative;margin-top:3px}
+html body .lf .ok::after{content:"";position:absolute;inset:-5px}
+html body .lf.dn .ok{background:#2b2620;border-color:#2b2620;color:#fff}
+html body .lf .og{color:#625a4d;font-size:14px}
+html body .lf .hid{color:#625a4d;min-height:40px;display:none}
+html body.test .lf:not(.so) .hid{display:block}
+html body .lf .wh{color:#625a4d}
+html body .lf .rest{font-size:20px;line-height:2.05;padding:10px}
+html body .lf .rest .pre{color:#625a4d}
+html body .tkb,html body .lf .rest .tk{text-shadow:0 1px 2px rgba(0,0,0,.85),0 0 3px rgba(0,0,0,.7)}
+html body .hc button{min-height:44px}
+html body footer{color:#625a4d;font-size:15px;line-height:1.8;max-width:860px;margin:auto;padding:18px 16px}
+}
+@media screen and (max-width:899px){
+ html body header{position:relative}
+}
+@media screen and (min-width:600px){
+ html body .bar{display:flex}
+ html body .bar button{flex:1 1 auto}
+}
+@media screen and (max-width:420px){
+ html body .cl{margin-right:8px}
+ html body .lv{margin-right:12px}
+ html body .lf .cf,html body .lf .wh{margin-right:0}
+ html body .lf .no{min-width:30px;padding:0 4px}
+}
+</style>
+<style id="flashReviewStyle">
+@media screen{
+html body #fc{display:none;position:fixed;inset:0;z-index:1000;background:rgba(38,41,46,.88);padding:max(8px,env(safe-area-inset-top,0px)) max(8px,env(safe-area-inset-right,0px)) max(8px,env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px));overflow:hidden;direction:rtl}
+html body #fc.on{display:flex;align-items:center;justify-content:center}
+html body #fc .fcDialog{width:100%;max-width:760px;height:100%;max-height:1000px;display:flex;flex-direction:column;margin:0;padding:12px;background:#f6f2e7;border-radius:20px;overflow:hidden;gap:8px;line-height:1.5}
+html body #fc [hidden]{display:none!important}
+html body #fc button{font-family:inherit;cursor:pointer}
+html body #fc button:disabled{opacity:.4;cursor:default}
+html body #fc .fcTop{display:flex;align-items:center;gap:6px;flex:0 0 auto}
+html body #fc .fcTop h2{flex:1;margin:0;font-size:21px;line-height:1.4;color:#26292e}
+html body #fc .fcTop button{min-height:44px;padding:4px 12px;border:1px solid #cfc4ad;border-radius:12px;background:#fff;color:#26292e;font-size:15px;font-weight:700}
+html body #fc .fcOpts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 8px;flex:0 0 auto;padding:8px;background:#efeadc;border-radius:12px}
+html body #fc .fcOpts label{display:flex;flex-direction:column;gap:2px;font-size:13px;font-weight:700;color:#514a3f;min-width:0}
+html body #fc .fcOpts select{width:100%;min-width:0;min-height:42px;padding:4px 6px;border:1px solid #cfc4ad;border-radius:10px;background:#fff;color:#26292e;font:inherit;font-size:16px}
+html body #fc .fcProgress{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;font-size:15px;font-weight:700;color:#3d3426;flex:0 0 auto}
+html body #fc .fcProgress #fcStats{font-weight:400;color:#5f574b}
+html body #fc .fcTrack{height:6px;background:#e3dccb;border-radius:10px;overflow:hidden;flex:0 0 auto}
+html body #fc .fcTrack i{display:block;height:100%;background:#26292e;border-radius:10px}
+html body #fc .fcScroll{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;border-radius:16px}
+html body #fc .fcSurface{min-height:100%;background:#fff;border:1px solid #e3d9c4;border-top:5px solid #8f7349;border-radius:16px;padding:16px;touch-action:pan-y;cursor:pointer}
+html body #fc.rv .fcSurface{cursor:default}
+html body #fc .meta{font-size:15px;color:#5f574b;line-height:1.6;text-align:center}
+html body #fc .q{font-family:AmiriR,Amiri,serif;font-size:28px;line-height:2;color:#26292e;min-height:0;margin:24px 0 18px;text-align:center;overflow-wrap:break-word}
+html body #fc .q mark,html body #fc .q .h{color:#26292e;background:none;box-shadow:none;font-weight:700;padding:0}
+html body #fc.rv .q{display:none}
+html body #fc .fcTap{text-align:center;font-size:15px;color:#625a4d;margin:18px 0 6px}
+html body #fc .ans{display:none;margin:10px 0 0;padding:0;background:transparent;font-size:24px;line-height:2;overflow-wrap:break-word}
+html body #fc.rv .ans{display:block}
+html body #fc .fcAnswerMeta{display:flex;flex-direction:column;gap:6px;padding:0 0 10px;border-bottom:1px solid #e3d9c4;font-size:17px;line-height:1.6}
+html body #fc .fcNarrator{font-weight:700;color:#26292e}
+html body #fc .fcNarrator span{font-weight:400;color:#5f574b}
+html body #fc .fcTkRow{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+html body #fc .fcTkRow .tkb{font-size:17px;padding:2px 12px;line-height:1.7}
+html body #fc .fcNumber,html body #fc .fcCluster{font-size:15px;color:#5f574b}
+html body #fc .fcCluster{margin-top:6px;line-height:1.5}
+html body #fc .fcFull{font-family:AmiriR,Amiri,serif;font-size:24px;line-height:2.05;margin-top:12px;color:#26292e;text-align:right}
+html body #fc .fcPre,html body #fc .hc-body .hc-pre{font-size:21px;color:#4f493f}
+html body #fc .hc-item{font-size:23px;line-height:2}
+html body #fc .fcFooter{flex:0 0 auto;display:flex;flex-direction:column;gap:6px}
+html body #fc .fcGrade,html body #fc .btns{display:flex;gap:8px;margin:0}
+html body #fc .fcGrade button,html body #fc .btns button{flex:1;min-width:0;min-height:48px;padding:6px 10px;border:1px solid #cfc4ad;border-radius:12px;background:#fff;color:#26292e;font-size:17px;font-weight:700;line-height:1.4}
+html body #fc .fcGrade .fcPrimary{background:#26292e;border-color:#26292e;color:#fff}
+}
+@media screen and (min-width:600px){
+html body #fc{padding:20px}
+html body #fc .fcDialog{padding:18px;gap:10px}
+html body #fc .fcSurface{padding:24px}
+html body #fc .q{font-size:34px;margin-top:40px}
+html body #fc .fcFull,html body #fc .hc-item{font-size:27px}
+}
+@media screen and (max-height:600px){
+html body #fc .fcDialog{padding:8px;gap:5px}
+html body #fc .fcOpts{max-height:35vh;overflow:auto}
+html body #fc .fcSurface{padding:10px}
+html body #fc .q{font-size:24px;margin:10px 0}
+html body #fc .fcGrade button,html body #fc .btns button{min-height:40px}
+}
+</style>
+<style id="flashResponsive">
+@media screen{
+html body #fc .fcOpts label:last-child:not([hidden]){grid-column:auto}
+html body #fc .fcOpts label:last-child{grid-column:1 / -1}
+html body #fc .fcOpts:has(#fcTkLabel:not([hidden])) label:last-child{grid-column:auto}
+}
+@media screen and (max-height:600px){
+html body #fc .fcDialog{overflow-y:auto;overflow-x:hidden}
+html body #fc .fcDialog>*{flex-shrink:0}
+html body #fc .fcScroll{flex:1 0 180px;min-height:180px}
+html body #fc .fcFooter{position:sticky;bottom:0;background:#f6f2e7;z-index:2}
+html body #fc .fcTop{position:sticky;top:0;background:#f6f2e7;z-index:2}
+}
+</style>
+<style>@media screen{html body mark{box-shadow:none}}</style>
+<style id="fcMarkContrast">html body #fc mark{background:#f9e8b8;color:#26221b}</style></head>
 <body>
 <header>
  <div class="top"><h1>🗺️ خريطة العناقيد بأول كلمة<small id="st"></small></h1><a class="back" href="./">الرئيسية</a></div>
@@ -236,12 +382,7 @@ body.pr .nrw .tkh .ch{display:none}
  <div id="tree"><div id="load">جارٍ تحميل الخريطة…</div></div>
 </main>
 <footer>المطالع والتشكيل من نص الكتاب. الترتيب كترتيب الكتاب: أقسام التخريج كما في الكتاب، ثم العناقيد بأول كلمة، والأحاديث داخل كل عنقود من الأقصر إلى الأطول. الرقم الكبير هو تسلسل الحديث داخل عنقوده (يبدأ من ١ في كل عنقود)، والرقم بين القوسين رقمه الأصلي.</footer>
-<div id="fc"><div class="card">
- <div class="meta" id="fcm"></div>
- <div class="q" id="fcq"></div>
- <div class="ans" id="fca"></div>
- <div class="btns"><button id="fcR">أظهر الجواب</button><button id="fcN" class="alt">التالي ↻</button><button id="fcX" class="alt">✕</button></div>
-</div></div>
+<div id="fc"></div>
 <script>
 /* البيانات: khareeta-all.json (الأبواب السبعة والعشرون) */
 let D=[],ALLB={},BAB=1,NAMES=[],SHORTN=[];
@@ -352,7 +493,9 @@ function drawOv(){
 function drawOvR(){
  const agg=new Map();rwSecs(D).forEach(s=>{if(!agg.has(s.t))agg.set(s.t,{t:s.t,c:s.c,hl:s.hl,n:0});agg.get(s.t).n+=s.n});
  const A=[...agg.values()];const W=400,H=400,cx=200,cy=200,R=138,N=A.length;let g='';
- const nodes=A.map((s,i)=>{const a=-Math.PI/2+i*2*Math.PI/N;const r=Math.max(25,Math.min(52,10+Math.sqrt(s.n)*3));return{x:cx+R*Math.cos(a),y:cy+R*Math.sin(a),r,s,i,a}});
+ const nodes=A.map((s,i)=>{let a=-Math.PI/2+i*2*Math.PI/N;let rr=R;let r=Math.max(25,Math.min(52,10+Math.sqrt(s.n)*3));
+ if(N>11){const inner=Math.ceil(N*.4);if(i<inner){a=-Math.PI/2+i*2*Math.PI/inner;rr=145;r=Math.max(34,Math.min(43,r))}else{a=-Math.PI/2+(i-inner+.5)*2*Math.PI/(N-inner);rr=255;r=Math.max(36,Math.min(49,r))}}
+ return{x:cx+rr*Math.cos(a),y:cy+rr*Math.sin(a),r,s,i,a}});
  tkSplitR(nodes,cx,cy);
  nodes.forEach(n=>{const mx=cx+(R*0.5)*Math.cos(n.a+0.35),my=cy+(R*0.5)*Math.sin(n.a+0.35);
   g+=`<path d="M${cx},${cy} Q${mx.toFixed(1)},${my.toFixed(1)} ${n.x.toFixed(1)},${n.y.toFixed(1)}" stroke="${n.s.c}" stroke-width="${Math.max(2,Math.sqrt(n.s.n)/1.6).toFixed(1)}" fill="none" stroke-linecap="round" opacity=".75"/>`;
@@ -364,7 +507,7 @@ function drawOvR(){
   if(split){g+=tkSplitText(n)+'</g>';return}
   parts.forEach((p,j)=>{g+=`<text x="${n.x.toFixed(1)}" y="${(n.y-4-(parts.length-1)*fs*0.55+j*fs*1.1).toFixed(1)}" text-anchor="middle" fill="#fff" font-size="${fs}" font-weight="700" font-family="AmiriR">${j?'و'+p:p}</text>`});
   g+=`<text x="${n.x.toFixed(1)}" y="${(n.y+fs*0.6+6+(parts.length-1)*fs*0.55).toFixed(1)}" text-anchor="middle" fill="${n.s.hl}" font-size="${fs}" font-weight="700" font-family="AmiriR">${AR(n.s.n)}</text></g>`});
- document.getElementById('ov').innerHTML=`<svg viewBox="-30 -30 ${W+60} ${H+60}" role="img" aria-label="خريطة التخريجات">${g}</svg><div class="lg">الترتيب حسب الرواة: من الراوي الأكثر أحاديث إلى الأقل، وداخل كل راوٍ حسب التخريج، وداخل كل تخريج من الأقصر إلى الأطول.<br>الدوائر تجمع أحاديث كل تخريج عند جميع الرواة. ${cntR(D.nr.length)}.</div>`;
+ document.getElementById('ov').innerHTML=`<svg viewBox="${N>11?'-115 -115 630 630':'-30 -30 460 460'}" role="img" aria-label="خريطة التخريجات">${g}</svg><div class="lg">الترتيب حسب الرواة: من الراوي الأكثر أحاديث إلى الأقل، وداخل كل راوٍ حسب التخريج، وداخل كل تخريج من الأقصر إلى الأطول.<br>الدوائر تجمع أحاديث كل تخريج عند جميع الرواة. ${cntR(D.nr.length)}.</div>`;
  document.querySelectorAll('#ov .sn').forEach(e=>e.addEventListener('click',()=>{const t=e.dataset.t;const el=[...document.querySelectorAll('.nrw .cl')].find(c=>c.dataset.t===t);if(!el)return;el.closest('.sec').classList.remove('cl0');el.classList.add('op');el.scrollIntoView({behavior:'smooth'})}));
 }
 const inclH=(h,extra)=>h.includes&&h.includes.length?'<div class="incl'+(extra?' incl-rest':'')+'"><b>يشمل:</b> '+h.includes.map(AR).join('، ')+'</div>':'';
@@ -411,7 +554,7 @@ function ckSplitSource(src,cuts){
 function ckContent(h){
  const parts=ckSplitSource('<b>'+h.o+'</b> '+h.r,h.ck);
  const n=parts.length;
- const label=n<=10?AR(n)+' مقاطع للحفظ':AR(n)+' مقطعًا للحفظ';
+ const label=n===1?'مقطع واحد للحفظ':n===2?'مقطعان للحفظ':n<=10?AR(n)+' مقاطع للحفظ':AR(n)+' مقطعًا للحفظ';
  return '<div class="hc"><div class="hc-bar"><span class="hc-count">'+label+'</span><div class="hc-actions"><button type="button" class="hc-next" hidden>اكشف المقطع التالي</button><button type="button" class="hc-toggle" aria-pressed="false">تسميع بالمقاطع</button></div></div><div class="hc-list">'+parts.map((x,i)=>'<div class="hc-item"><span class="hc-num" aria-hidden="true">'+AR(i+1)+'</span>'+(i===0?'<div class="hc-body"><span class="pre hc-pre">'+h.p+'</span>':'')+'<span class="hc-text">'+x+'</span><span class="hc-cue" aria-hidden="true">اضغط لإظهار المقطع '+AR(i+1)+'</span>'+(i===0?'</div>':'')+'</div>').join('')+'</div></div>';
 }
 function ckSet(item,hidden,i){
@@ -470,7 +613,7 @@ const tree=document.getElementById('tree');let html='';const ALL=[];
 function buildTree(){html='';ALL.length=0;CKMAP=new Map();secsOf(D).forEach(s=>s.cl.forEach(c=>c.L.forEach(h=>CKMAP.set(String(h.q),h))));
  if(isRW(D))return buildTreeR();
 D.forEach((s,i)=>{
- html+=`<section class="sec" id="s${i}" style="--sc:${s.c};--sbg:${s.bg}"><div class="sh" style="background:${tkGrad(s.t)}"><span class="ic">${AR(s.n)}</span><h2>${s.t}<small>${AR(s.cl.length)} عناقيد · ${s.cl.map(c=>c.e).join(' ')}</small></h2><span class="ch">▾</span></div><div class="sb">`;
+ html+=`<section class="sec" id="s${i}" style="--sc:${s.c};--sbg:${s.bg}"><div class="sh" style="background:${tkGrad(s.t)}"><span class="ic">${AR(s.n)}</span><h2>${s.t}<small>${cntC(s.cl.length)} · ${s.cl.map(c=>c.e).join(' ')}</small></h2><span class="ch">▾</span></div><div class="sb">`;
  if(s.cl.length>2) html+=`<div class="chips">`+s.cl.map((c,j)=>`<span class="chip" style="border-color:${s.c};color:${s.c}" data-j="s${i}c${j}">${c.e} ${c.name.replace(/[«»]/g,'')} ${AR(c.L.length)}</span>`).join('')+`</div>`;
  html+=`<div class="cls">`;
  s.cl.forEach((c,j)=>{
@@ -540,15 +683,263 @@ document.getElementById('q').addEventListener('input',e=>{const v=strip(e.target
 });
 /* flashcard */
 const fc=document.getElementById('fc');let cur=null;
-function nextCard(){cur=ALL[Math.floor(Math.random()*ALL.length)];fc.classList.remove('rv');
- document.getElementById('fcm').textContent='أكمل الحديث، واذكر تخريجه ورقمه';
- fc.style.setProperty('--sc',cur.s.c);document.getElementById('fcq').innerHTML=cur.h.o+(cur.h.m===0?'':'…');
- document.getElementById('fca').innerHTML=`${inclH(cur.h,true)}<span class="tkb" style="background:${tkGrad(cur.s.t)}">${cur.s.t}</span> &nbsp; ${cur.nr?escV(cur.nr.name):cur.c.e+' '+cur.c.name} &nbsp; <b>رقم ${AR(cur.h.k)}</b> (${AR(cur.h.n)})${cur.h.w?`<span class="wh">الراوي: ${cur.h.w}</span>`:''}<br><span style="color:#7b7466;font-size:16px">${cur.h.ck&&cur.h.ck.length?'':cur.h.p}</span>${cur.h.ck&&cur.h.ck.length?ckContent(cur.h):'<b>'+cur.h.o+'</b> '+cur.h.r}${cfH(cur.h,false)}${varH(cur.h)}`;}
-document.getElementById('bCard').onclick=()=>{nextCard();fc.classList.add('on')};
-document.getElementById('fcR').onclick=()=>fc.classList.add('rv');
-document.getElementById('fcN').onclick=nextCard;
-document.getElementById('fcX').onclick=()=>fc.classList.remove('on');
+(function(){
+ const F=id=>document.getElementById(id);
+ const key=x=>String(x.h.uid||x.h.n);
+ const readLS=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k)||'null');return v==null?d:v}catch(e){return d}};
+ const writeLS=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+ let review=readLS('khAH_review',{});
+ if(!review||typeof review!=='object')review={};
+ let prefs=readLS('khAH_flashPrefs',{});
+ let deck=[],pos=0,revealed=false,finished=false,openedBab=null,base=[],returnFocus=null;
+ let oldOverflow='',touch=null,suppressClick=0;
 
+ fc.setAttribute('role','dialog');fc.setAttribute('aria-modal','true');fc.setAttribute('aria-labelledby','fcTitle');
+ fc.innerHTML='<div class="card fcDialog">'+
+ '<div class="fcTop"><h2 id="fcTitle">بطاقات المراجعة</h2><button type="button" id="fcSettings" aria-expanded="true" aria-controls="fcOpts">الخيارات</button><button type="button" id="fcX" aria-label="إغلاق البطاقات">✕ إغلاق</button></div>'+
+ '<div class="fcOpts" id="fcOpts">'+
+ '<label>النطاق<select id="fcScope"><option value="chapter">الباب الحالي</option><option value="takhrij">تخريج محدد من الباب الحالي</option><option value="all">جميع الأبواب</option><option value="allTakhrij">تخريج محدد من جميع الأبواب</option></select></label>'+
+ '<label>الترتيب<select id="fcOrder"><option value="order">بالترتيب</option><option value="shuffle">عشوائي</option></select></label>'+
+ '<label id="fcTkLabel" hidden>التخريج<select id="fcTk"></select></label>'+
+ '<label>عرض البطاقات<select id="fcFilter"><option value="all">كل الأحاديث</option><option value="unknown">ما لم أحفظه بعد</option><option value="review">ما يحتاج إلى مراجعة</option></select></label>'+
+ '</div>'+
+ '<div class="fcProgress"><span id="fcCount" aria-live="polite"></span><span id="fcStats"></span></div>'+
+ '<div class="fcTrack" role="progressbar" aria-label="موضع البطاقة" aria-valuemin="0" id="fcTrack"><i id="fcBar"></i></div>'+
+ '<div class="fcScroll" id="fcScroll"><div class="fcSurface" id="fcSurface">'+
+ '<div class="meta" id="fcm"></div><div class="q" id="fcq"></div><div class="fcTap" id="fcTap">اضغط على البطاقة لإظهار الحديث كاملًا</div>'+
+ '<div class="ans" id="fca"></div></div></div>'+
+ '<div class="fcFooter"><div class="fcGrade">'+
+ '<button type="button" id="fcR" class="fcPrimary">أظهر الجواب</button>'+
+ '<button type="button" id="fcKnown" class="fcPrimary" hidden>✓ حفظته</button>'+
+ '<button type="button" id="fcAgain" hidden>↻ راجعه</button></div>'+
+ '<div class="btns"><button type="button" id="fcP" class="alt">→ السابق</button><button type="button" id="fcN" class="alt">التالي ←</button></div>'+
+ '</div></div>';
+
+ F('fcOrder').value=prefs.order==='shuffle'?'shuffle':'order';
+ F('fcFilter').value=['all','unknown','review'].includes(prefs.filter)?prefs.filter:'all';
+
+ function syncStorage(){
+   const d=readLS('khAH_done',{});
+   if(d&&typeof d==='object')done=d;
+   const r=readLS('khAH_review',{});
+   review=r&&typeof r==='object'?r:{};
+ }
+ function chapterCards(b){
+   if(Number(b)===Number(BAB))return ALL.map(x=>Object.assign({},x,{bab:Number(b)}));
+   const data=ALLB[b],out=[];
+   if(!data)return out;
+   if(isRW(data)){
+     data.nr.forEach(nr=>nr.s.forEach(s=>s.L.forEach(h=>out.push({h,s,c:{id:'rw',e:'',name:nr.name},nr,bab:Number(b)}))));
+   }else{
+     data.forEach(s=>s.cl.forEach(c=>c.L.forEach(h=>out.push({h,s,c,bab:Number(b)}))));
+   }
+   return out;
+ }
+ function sourceCards(){
+   const scope=F('fcScope').value;
+   if(scope==='all'||scope==='allTakhrij'){
+     return NAMES.flatMap((n,i)=>chapterCards(i+1));
+   }
+   return chapterCards(BAB);
+ }
+ function visibleTakhrij(){
+   const sections=[...document.querySelectorAll('#tree .sec')];
+   let chosen=null;
+   for(const el of sections){
+     const r=el.getBoundingClientRect();
+     if(r.height>0&&r.bottom>100){chosen=el;break;}
+   }
+   if(chosen){
+     if(chosen.classList.contains('nrw')){
+       const cl=[...chosen.querySelectorAll('.cl')].find(c=>{const r=c.getBoundingClientRect();return r.height>0&&r.bottom>100});
+       if(cl)return cl.dataset.t;
+     }else{
+       const n=Number(chosen.id.slice(1));
+       if(D[n])return D[n].t;
+     }
+   }
+   return ALL.length?ALL[0].s.t:'';
+ }
+ function fillTakhrij(preferred){
+   const sel=F('fcTk'),scope=F('fcScope').value;
+   const show=scope==='takhrij'||scope==='allTakhrij';
+   F('fcTkLabel').hidden=!show;
+   if(!show){sel.innerHTML='';return;}
+   const counts=new Map();
+   sourceCards().forEach(x=>counts.set(x.s.t,(counts.get(x.s.t)||0)+1));
+   sel.innerHTML='';
+   counts.forEach((n,t)=>{const o=document.createElement('option');o.value=t;o.textContent=t+' ('+AR(n)+')';sel.appendChild(o)});
+   if(preferred&&counts.has(preferred))sel.value=preferred;
+ }
+ function buildDeck(){
+   const scope=F('fcScope').value,order=F('fcOrder').value,filter=F('fcFilter').value;
+   base=sourceCards();
+   if(scope==='takhrij'||scope==='allTakhrij')base=base.filter(x=>x.s.t===F('fcTk').value);
+   deck=base.filter(x=>filter==='unknown'?!done[key(x)]:filter==='review'?(!!review[key(x)]&&!done[key(x)]):true);
+   if(order==='shuffle'){
+     for(let i=deck.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]];}
+   }
+   writeLS('khAH_flashPrefs',{order,filter});
+   pos=0;finished=false;render();
+ }
+ function updateProgress(){
+   const n=deck.length;
+   const known=base.filter(x=>!!done[key(x)]).length;
+   const again=base.filter(x=>!done[key(x)]&&!!review[key(x)]).length;
+   F('fcCount').textContent=!n?'لا توجد بطاقات':finished?'اكتملت الجولة':'البطاقة '+AR(pos+1)+' من '+AR(n);
+   F('fcStats').textContent='حفظته: '+AR(known)+' من '+AR(base.length)+(again?' · للمراجعة: '+AR(again):'');
+   const value=finished?n:(n?pos+1:0);
+   F('fcBar').style.width=(n?100*value/n:0)+'%';
+   F('fcTrack').setAttribute('aria-valuemax',String(n));
+   F('fcTrack').setAttribute('aria-valuenow',String(value));
+ }
+ function render(){
+   cur=!finished&&deck.length?deck[pos]:null;
+   revealed=false;fc.classList.remove('rv');
+   F('fcTap').hidden=false;
+   F('fca').innerHTML='';F('fcScroll').scrollTop=0;
+   F('fcSurface').style.borderTopColor='#8f7349';
+   if(!cur){
+     F('fcm').textContent='';
+     F('fcq').textContent=finished?'انتهت هذه الجولة':'لا توجد أحاديث ضمن هذا الاختيار';
+     F('fcTap').textContent=finished?'يمكنك الرجوع إلى البطاقة السابقة أو اختيار بطاقات أخرى.':'غيّر نطاق البطاقات أو اختر «كل الأحاديث» لمتابعة المراجعة.';
+   }else{
+     const h=cur.h;
+     F('fcm').textContent='أكمل الحديث، واذكر راويه وتخريجه';
+     // Neutralize colored highlighting on the front so it does not reveal the takhrij.
+     F('fcq').innerHTML=h.o+(h.m===0?'':'…');
+     F('fcTap').textContent='اضغط على البطاقة لإظهار الحديث كاملًا';
+     if(review[key(cur)]&&!done[key(cur)])F('fcm').textContent+=' · للمراجعة';
+     else if(done[key(cur)])F('fcm').textContent+=' · ✓ حفظته';
+   }
+   F('fcR').hidden=!cur;F('fcR').disabled=!cur;
+   F('fcKnown').hidden=true;F('fcAgain').hidden=true;
+   F('fcP').disabled=!deck.length||(!finished&&pos===0);
+   F('fcN').disabled=!cur;
+   updateProgress();
+ }
+ function reveal(){
+   if(!cur||revealed)return;
+   revealed=true;fc.classList.add('rv');
+   const h=cur.h,s=cur.s;
+   F('fcSurface').style.borderTopColor=s.c||'#8f7349';
+   F('fcq').innerHTML='';
+   F('fcTap').hidden=true;
+   const narrator=cur.nr?cur.nr.name:(SHORTN[(cur.bab||BAB)-1]||'');
+   const meta='<div class="fcAnswerMeta"><div class="fcNarrator"><span>الراوي:</span> '+escV(h.w||narrator)+'</div>'+
+     '<div class="fcTkRow"><span class="tkb" style="background:'+tkGrad(s.t)+'">'+s.t+'</span><span class="fcNumber">الرقم الأصلي: '+AR(h.n)+'</span></div></div>';
+   const cluster=cur.c&&!cur.nr?'<div class="fcCluster">العنقود: '+escV(String(cur.c.name||''))+' · '+AR(h.k)+'</div>':'';
+   const body=h.ck&&h.ck.length?ckContent(h):'<span class="fcPre">'+h.p+'</span><b>'+h.o+'</b> '+h.r;
+   F('fca').innerHTML=meta+cluster+'<div class="fcFull">'+body+'</div>'+inclH(h,true)+cfH(h,false)+varH(h);
+   F('fcm').textContent=done[key(cur)]?'✓ حفظته':review[key(cur)]?'يحتاج إلى مراجعة':'قرأت الحديث كاملًا؟ قيّم حفظك';
+   F('fcR').hidden=true;F('fcKnown').hidden=false;F('fcAgain').hidden=false;
+ }
+ function go(delta){
+   if(!deck.length)return;
+   if(finished){if(delta<0){finished=false;pos=deck.length-1;render();}return;}
+   const n=pos+delta;
+   if(n<0)return;
+   if(n>=deck.length){finished=true;render();return;}
+   pos=n;render();
+ }
+ function mark(known){
+   if(!cur||!revealed)return;
+   syncStorage();
+   const k=key(cur);
+   if(known){done[k]=1;delete review[k];}
+   else{delete done[k];review[k]=1;}
+   save();writeLS('khAH_review',review);
+   document.querySelectorAll('#tree .lf').forEach(l=>{
+     if(String(l.dataset.dk||l.dataset.n)===k)l.classList.toggle('dn',!!done[k]);
+   });
+   upd();go(1);
+ }
+ function open(){
+   if(!ALL.length)return;
+   syncStorage();returnFocus=document.activeElement;
+   const t=visibleTakhrij();
+   F('fcScope').value='chapter';
+   F('fcTk').dataset.current=t;
+   fillTakhrij(t);
+   openedBab=BAB;
+   fc.classList.add('on');
+   oldOverflow=document.documentElement.style.overflow;
+   document.documentElement.style.overflow='hidden';
+   document.body.classList.add('fcOpen');
+   setSettings(true);
+   buildDeck();
+   F('fcX').focus({preventScroll:true});
+ }
+ function close(){
+   if(!fc.classList.contains('on'))return;
+   fc.classList.remove('on','rv');
+   document.documentElement.style.overflow=oldOverflow;
+   document.body.classList.remove('fcOpen');
+   if(returnFocus&&returnFocus.focus)returnFocus.focus({preventScroll:true});
+ }
+ function setSettings(on){
+   F('fcOpts').hidden=!on;
+   F('fcSettings').setAttribute('aria-expanded',on?'true':'false');
+ }
+ // Show the front tap hint unless rendering an empty state; reveal hides it.
+ const originalRender=render;
+ // Keep hint visibility synchronized through a wrapper below.
+ F('fcSettings').onclick=()=>setSettings(F('fcOpts').hidden);
+ F('fcScope').onchange=()=>{fillTakhrij(F('fcTk').value||F('fcTk').dataset.current);buildDeck()};
+ ['fcTk','fcOrder','fcFilter'].forEach(id=>F(id).onchange=buildDeck);
+ F('bCard').onclick=open;
+ F('fcR').onclick=reveal;
+ F('fcKnown').onclick=()=>mark(true);
+ F('fcAgain').onclick=()=>mark(false);
+ F('fcP').onclick=()=>go(-1);
+ F('fcN').onclick=()=>go(1);
+ F('fcX').onclick=close;
+
+ const surface=F('fcSurface');
+ surface.addEventListener('click',e=>{
+   if(Date.now()<suppressClick){e.stopPropagation();return;}
+   if(!revealed&&cur)reveal();
+ },true);
+ surface.addEventListener('touchstart',e=>{
+   if(e.touches.length!==1||e.target.closest('button,a,select,input')){touch=null;return;}
+   const t=e.touches[0];touch={x:t.clientX,y:t.clientY,time:Date.now()};
+ },{passive:true});
+ surface.addEventListener('touchend',e=>{
+   if(!touch)return;
+   const t=e.changedTouches[0],dx=t.clientX-touch.x,dy=t.clientY-touch.y,dt=Date.now()-touch.time;
+   touch=null;
+   if(Math.abs(dx)>55&&Math.abs(dx)>Math.abs(dy)*1.4&&dt<1000){
+     suppressClick=Date.now()+450;
+     go(dx>0?1:-1);
+   }
+ },{passive:true});
+ surface.addEventListener('touchcancel',()=>{touch=null},{passive:true});
+
+ document.addEventListener('keydown',e=>{
+   if(!fc.classList.contains('on'))return;
+   if(e.key==='Escape'){e.preventDefault();close();return;}
+   if(e.key==='Tab'){
+     const items=[...fc.querySelectorAll('button,select,input,a[href],summary,[tabindex="0"]')].filter(x=>!x.disabled&&x.getClientRects().length);
+     if(!items.length)return;
+     const first=items[0],last=items[items.length-1];
+     if(e.shiftKey&&(document.activeElement===first||!fc.contains(document.activeElement))){e.preventDefault();last.focus();}
+     else if(!e.shiftKey&&(document.activeElement===last||!fc.contains(document.activeElement))){e.preventDefault();first.focus();}
+     return;
+   }
+   if(e.altKey||e.ctrlKey||e.metaKey)return;
+   const t=e.target;
+   if(t&&t.closest&&t.closest('select,input,textarea,[contenteditable="true"]'))return;
+   if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
+     e.preventDefault();e.stopPropagation();go(e.key==='ArrowLeft'?1:-1);
+   }else if((e.key===' '||e.key==='Enter')&&!revealed&&cur){
+     if(t&&t.closest&&t.closest('button,a,summary'))return;
+     e.preventDefault();reveal();
+   }
+ },true);
+ window.addEventListener('storage',e=>{
+   if(fc.classList.contains('on')&&(e.key==='khAH_done'||e.key==='khAH_review')){syncStorage();updateProgress();}
+ });
+})();
 
 /* ---- ٢٠٢٦-١٢-٢٤: خريطة العناقيد لكل الرواة ---- */
 function cntH(n){return n===1?'حديث واحد':n===2?'حديثان':(n>=3&&n<=10)?AR(n)+' أحاديث':AR(n)+' حديثًا'}
@@ -580,6 +971,26 @@ fetch('khareeta-all.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.
  const qb=parseInt(new URLSearchParams(location.search).get('b')||'1',10);
  showBab(qb,false);
 }).catch(e=>{document.getElementById('tree').innerHTML='<div id="load">تعذّر تحميل بيانات الخريطة. تحقّق من الاتصال ثم أعد فتح الصفحة.</div>'});
+</script>
+<script>
+(function(){
+ const ov=document.getElementById('ov');if(!ov)return;
+ function fold(){
+  const lg=ov.querySelector('.lg');if(!lg||lg.querySelector('details'))return;
+  const br=lg.querySelector('br');if(!br)return;
+  if(!lg.firstChild||!lg.firstChild.textContent.includes('العناقيد بأول كلمة'))return;
+  const details=document.createElement('details');details.className='uiLegend';
+  const sum=document.createElement('summary');sum.textContent='عرض رموز العناقيد';
+  details.appendChild(sum);
+  while(br.nextSibling)details.appendChild(br.nextSibling);
+  br.remove();
+  if(lg.firstChild&&lg.firstChild.nodeType===3)lg.firstChild.textContent=lg.firstChild.textContent.replace(' العناقيد بأول كلمة:','').trim();
+  lg.appendChild(details);
+  if(document.body.classList.contains('pr'))details.open=true;
+ }
+ new MutationObserver(fold).observe(ov,{childList:true});fold();
+ const q=document.getElementById('q');if(q)q.setAttribute('aria-label','البحث في أحاديث الخريطة');
+})();
 </script>
 </body>
 </html>
