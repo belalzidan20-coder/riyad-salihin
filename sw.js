@@ -1,4 +1,4 @@
-const V='tarteel-fill336-matn-start';
+const V='tarteel-fill337-letter-groups';
 const FILES=["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "icon-1024.png", "apple-touch-icon.png", "aliases.json", "takhrij-quiz.html", "narrators-quiz.html", "ruwat.html", "jumal.html", "ruwat-play.json", "ruwat-recite.js", "khareeta-abu-huraira.html", "khareeta.html", "logo-calligraphy.webp", "khareeta-all.json"];
 const IMGS=[];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()))});

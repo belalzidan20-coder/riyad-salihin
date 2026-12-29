@@ -55,6 +55,16 @@ main{padding:10px 10px 0;max-width:760px;margin:0 auto}
 .cl.op .lv{display:block}
 .lv::before{content:"";position:absolute;right:-12px;top:0;bottom:18px;border-right:2px dotted var(--sc)}
 /* مجموعات فرعية داخل العنقود */
+/* مستوى الحروف */
+.sg.lg{margin:6px 0 3px 0;margin-inline-start:14px;padding:0 8px 1px;font-size:15px;border-right-width:2px;background:color-mix(in srgb,var(--sc) 4%,#fff);min-height:34px}
+.sg.lg .sgn{display:inline-flex;align-items:center;justify-content:center;min-width:1.7em;height:1.7em;border-radius:8px;background:var(--sc);color:#fff;font-size:16px;line-height:1;padding:0 4px}
+.sg.lg .lgn{font-weight:700}
+.sg.lg::before{right:-26px;width:24px}
+.lgb{margin-inline-start:14px}
+html body .sg.lg>.clrDone{margin-inline-start:auto}
+body.pr .sg.lg{font-size:12px;margin:2px 0 1px 0;margin-inline-start:8px}
+body.pr .lgb{margin-inline-start:8px}
+
 .sg{position:relative;display:flex;align-items:baseline;gap:6px;margin:10px 0 4px;padding:1px 10px 2px;border-right:3px solid var(--sc);border-radius:0 9px 9px 0;background:color-mix(in srgb,var(--sc) 8%,#fff);color:var(--ink);font-weight:700;font-size:16.5px;line-height:1.75;cursor:pointer;user-select:none}
 .sg .sga{flex:0 0 auto;display:inline-block;min-width:1em;color:var(--ink);font-size:14px;line-height:1;transition:transform .2s ease}
 .sg.closed .sga{transform:none}
@@ -588,7 +598,7 @@ document.getElementById('bCf').textContent='⚠️ التشابهات ('+AR(cfCo
 function jumpTo(n){if(!document.querySelector('.lf[data-n="'+n+'"]')){for(const k in ALLB){if(secsOf(ALLB[k]).some(s=>s.cl.some(c=>c.L.some(h=>h.n==n)))){showBab(+k,false);break}}}const q=document.getElementById('q');if(q.value){q.value='';q.dispatchEvent(new Event('input'))}
  const lf=document.querySelector('.lf[data-n="'+n+'"]');if(!lf)return;
  lf.closest('.sec').classList.remove('cl0');lf.closest('.cl').classList.add('op');
- const sgb=lf.closest('.sgb');if(sgb&&sgb.previousElementSibling&&sgb.previousElementSibling.classList.contains('sg')){sgb.previousElementSibling.classList.remove('closed');sgb.previousElementSibling.setAttribute('aria-expanded','true');const ar=sgb.previousElementSibling.querySelector('.sga');if(ar)ar.textContent='▾'}
+ for(let sgb=lf.closest('.sgb');sgb;sgb=sgb.parentElement.closest('.sgb')){const sgh=sgb.previousElementSibling;if(sgh&&sgh.classList.contains('sg')){sgh.classList.remove('closed');sgh.setAttribute('aria-expanded','true');const ar=sgh.querySelector('.sga');if(ar)ar.textContent='▾'}}
  lf.scrollIntoView({behavior:'smooth',block:'center'});lf.classList.remove('flash');void lf.offsetWidth;lf.classList.add('flash');setTimeout(()=>lf.classList.remove('flash'),2100)}
 /* hadith-chunks */
 let CKMAP=new Map();
@@ -675,6 +685,11 @@ function ckReset(lf){
  const box=lf.querySelector('.hc.recite');if(box)ckMode(box,false);
 }
 
+/* ---- مستوى الحروف داخل المجموعة (ترتيب ألفبائي بكلمة الارتكاز المظللة) ---- */
+const LG_MIN=4;
+const LNAME={'ا':'الألف','ب':'الباء','ت':'التاء','ث':'الثاء','ج':'الجيم','ح':'الحاء','خ':'الخاء','د':'الدال','ذ':'الذال','ر':'الراء','ز':'الزاي','س':'السين','ش':'الشين','ص':'الصاد','ض':'الضاد','ط':'الطاء','ظ':'الظاء','ع':'العين','غ':'الغين','ف':'الفاء','ق':'القاف','ك':'الكاف','ل':'اللام','م':'الميم','ن':'النون','ه':'الهاء','و':'الواو','ي':'الياء'};
+const LCONJ=new Set(['ومن','والجمعة','ومعاذ','وملائكته','وابن','وعليه','والجهاد','ونعم','والله','فأما']);
+function letterOf(h){const m=String(h.o||'').match(/<mark[^>]*>(.*?)<\/mark>/);let w=(m?m[1]:'').replace(/<[^>]+>/g,'').replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g,'').replace(/[^\u0621-\u064A\u0671]/g,'');if(LCONJ.has(w))w=w.slice(1);w=w.replace(/[ٱأإآء]/g,'ا').replace(/ؤ/g,'و').replace(/ئ/g,'ي');return w.charAt(0)}
 /* ---- tree ---- */
 const tree=document.getElementById('tree');let html='';const ALL=[];
 function buildTree(){html='';ALL.length=0;CKMAP=new Map();secsOf(D).forEach(s=>s.cl.forEach(c=>c.L.forEach(h=>CKMAP.set(String(h.q),h))));
@@ -685,10 +700,15 @@ D.forEach((s,i)=>{
  html+=`<div class="cls">`;
  s.cl.forEach((c,j)=>{
   html+=`<div class="cl" id="s${i}c${j}"><div class="ch2"><span class="em">${c.e}</span><span class="nm"><b>${c.name}</b><i>${c.hook}</i></span><span class="dn" data-dn></span><span class="cnt">${AR(c.L.length)}</span></div><div class="lv">`;
-  const multi=new Set(c.L.map(h=>h.g||'')).size>1;let pg=null;
-  c.L.forEach(h=>{ALL.push({h,s,c});
-   if(multi&&h.g&&h.g!==pg){if(pg!==null)html+=`</div></div>`;pg=h.g;const gn=c.L.filter(x=>x.g===h.g).length;html+=`<div class="sg" role="button" tabindex="0" aria-expanded="true"><span class="sga" aria-hidden="true">▾</span><span class="sgn">${h.g}</span><span class="sgc">· ${AR(gn)}</span></div><div class="sgb"><div class="sgi">`}
+  const multi=new Set(c.L.map(h=>h.g||'')).size>1;let pg=null;let pl=null,lgOn=false;
+  const gsz={};c.L.forEach(h=>{const g=h.g||'';gsz[g]=(gsz[g]||0)+1});
+  const closeLg=()=>{if(pl!==null){html+=`</div></div>`;pl=null}};
+  c.L.forEach((h,hi)=>{ALL.push({h,s,c});
+   if(multi&&h.g&&h.g!==pg){if(pg!==null){closeLg();html+=`</div></div>`}pg=h.g;const gn=c.L.filter(x=>x.g===h.g).length;html+=`<div class="sg" role="button" tabindex="0" aria-expanded="true"><span class="sga" aria-hidden="true">▾</span><span class="sgn">${h.g}</span><span class="sgc">· ${AR(gn)}</span></div><div class="sgb"><div class="sgi">`;lgOn=gsz[h.g||'']>=LG_MIN;pl=null}
+   if(!multi&&hi===0)lgOn=c.L.length>=LG_MIN;
+   if(lgOn){const lt=letterOf(h);if(lt!==pl){closeLg();pl=lt;const ln=c.L.filter(x=>(x.g||'')===(h.g||'')&&letterOf(x)===lt).length;html+=`<div class="sg lg" role="button" tabindex="0" aria-expanded="true"><span class="sga" aria-hidden="true">▾</span><span class="sgn">${lt}</span><span class="lgn">حرف ${LNAME[lt]||lt}</span><span class="sgc">· ${AR(ln)}</span></div><div class="sgb lgb"><div class="sgi">`}}
    html+=`<div class="lf${done[h.uid||h.n]?' dn':''}" data-n="${h.n}" data-q="${h.q}" data-dk="${h.uid||h.n}"><div class="row"><span class="no">${AR(h.k)}</span><span class="o">${h.o}${h.m===0?'':'…'}</span><span class="hid">${c.e} • • • اضغط</span><span class="og">(${AR(h.n)})</span><button class="ok" aria-label="حفظته">✓</button></div>${h.w?`<div class="wh">الراوي: ${h.w}</div>`:''}${inclH(h,false)}${cfH(h,true)}<div class="rest">${inclH(h,true)}<span class="pre">${h.p}</span><b>${h.o}</b> ${h.r}<br><span class="tk" style="background:${tkGrad(s.t)}">${s.t}</span>${varH(h)}</div></div>`});
+  closeLg();
   if(pg!==null)html+=`</div></div>`;
   html+=`</div></div>`});
  html+=`</div></div></section>`;
