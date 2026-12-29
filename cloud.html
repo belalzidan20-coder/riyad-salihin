@@ -150,6 +150,8 @@ html.phone .toolbar .jumpbox span{display:none}
 html.phone .toolbar .jumpbox input,html.phone .toolbar .jumpbox select{width:min(64px,calc((100% - 80px)/2))}
 html.phone .toolbar #btnJump{min-height:46px;padding:10px 16px;font-size:15px;font-weight:700}
 </style>
+<style>html.smMatnPending #box,html.smMatnPending #smFullText{visibility:hidden}</style>
+<script>document.documentElement.classList.add("smMatnPending");setTimeout(function(){document.documentElement.classList.remove("smMatnPending");},4000);</script>
 </head>
 <body>
 <div class="installbar" id="installBar">
@@ -1248,10 +1250,48 @@ html.phone .toolbar #btnJump{min-height:46px;padding:10px 16px;font-size:15px;fo
     }
     $("heard").textContent = "لا يوجد حديث رقم " + num + " في هذه النسخة";
   }
+
+  /* العرض الافتراضي والتسميع يبدأان من المتن؛ عرض النص الكامل للقراءة فقط. */
+  var activeMatn = null, fullReading = false;
+  try { fullReading = localStorage.getItem("smFullReading") === "1"; } catch (e) {}
+  function matnView(d) {
+    var v = typeof window.__ruwatMatn === "function" ? window.__ruwatMatn(d) : null;
+    return v || { words: tokenize(d.text), offset: 0, key: "original:" + d.n };
+  }
+  function renderReadingView() {
+    var box = $("box"); if (!box || !DATA[idx]) return;
+    var full = $("smFullText"), btn = $("smFullBtn");
+    if (!full) {
+      full = document.createElement("div");
+      full.id = "smFullText"; full.className = "text";
+      box.parentNode.insertBefore(full, box.nextSibling);
+    }
+    if (btn) {
+      btn.textContent = fullReading ? "المتن فقط" : "إظهار الحديث كاملًا";
+      btn.setAttribute("aria-pressed", fullReading ? "true" : "false");
+      btn.classList.toggle("on", fullReading);
+      btn.setAttribute("aria-controls", fullReading ? "smFullText" : "box");
+    }
+    if (typeof window.__ruwatSyncNarrator === "function") window.__ruwatSyncNarrator(DATA[idx]);
+    box.classList.toggle("smReadingHidden", fullReading);
+    full.style.display = fullReading ? "" : "none";
+    if (!fullReading) { full.textContent = ""; return; }
+    var d = DATA[idx];
+    full.textContent = "";
+    if (typeof window.__ruwatFull === "function") window.__ruwatFull(full, d);
+    else full.textContent = d.text;
+  }
+  function toggleFullReading() {
+    fullReading = !fullReading;
+    try { localStorage.setItem("smFullReading", fullReading ? "1" : "0"); } catch (e) {}
+    renderReadingView();
+  }
+
   function go(i) {
     if (i < 0 || i >= DATA.length) return;
     idx = i; cur = -1; resetSpeech(); used = {};
-    words = tokenize(DATA[i].text);
+    activeMatn = matnView(DATA[i]);
+    words = activeMatn.words.slice();
     norms = words.map(norm); if (matcher) matcher = makeMatcher(norms);
     $("ch").textContent = DATA[i].ch;
     $("title").textContent = "الحديث " + DATA[i].n + " — " + DATA[i].title;
@@ -1260,7 +1300,7 @@ html.phone .toolbar #btnJump{min-height:46px;padding:10px 16px;font-size:15px;fo
     if ($("jumpSel")) $("jumpSel").value = String(i);
     $("heard").textContent = "جاهز للقراءة";
     if ($("poslbl")) $("poslbl").textContent = DATA[i].n + " / " + DATA[DATA.length - 1].n;
-    build(); renderSide(); document.querySelector(".stage").scrollTop = 0;
+    build(); renderReadingView(); renderSide(); document.querySelector(".stage").scrollTop = 0;
     setTimeout(function () { preload(i + 1); preload(i - 1); }, 50);
   }
 
@@ -2315,6 +2355,16 @@ html.phone .toolbar #btnJump{min-height:46px;padding:10px 16px;font-size:15px;fo
   (function(){ var w = $("modeShow"); if (!w) return; w.textContent = "إخفاء الحديث"; w.setAttribute("aria-pressed","true"); w.classList.remove("on"); })();
   window.__tarteelSetCur = setCur;
   window.__tarteelGo = go;
+  window.__tarteelMatnInfo = function () { return activeMatn; };
+  window.__tarteelRefreshMatn = function () {
+    var d = DATA[idx], next = matnView(d);
+    if (!activeMatn || next.key !== activeMatn.key || next.words.join(" ") !== words.join(" ")) {
+      go(idx);
+    } else renderReadingView();
+    document.documentElement.classList.remove("smMatnPending");
+  };
+  window.__tarteelToggleFull = toggleFullReading;
+  window.__tarteelReadState = function () { return { words: words.slice(), norms: norms.slice(), cur: cur, mode: mode, full: fullReading }; };
   window.__tarteelGetIdx = function () { return idx; };
   window.__tarteelDATA = DATA;
   window.__tarteelIMGS = IMGS;

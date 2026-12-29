@@ -697,6 +697,201 @@ var syncInstalled = false;
     w = w.replace(/([^\s\d-])-(?=$|[،,.:؛؟!»)\]])/, "$1\u2060–");
     return w;
   }
+
+  /* مواضع بداية المتن في الأحاديث المكررة خارج بطاقات الخريطة. */
+  var extraMatnStarts = {"8":15,"41":9,"51":7,"52":11,"55":11,"57":10,"88":0,"95":12,"97":12,"100":9,"101":0,"124":7,"125":12,"129":6,"133":8,"135":8,"139":0,"141":8,"142":3,"143":0,"160":0,"162":16,"176":0,"180":7,"186":6,"188":11,"200":12,"209":11,"213":7,"219":6,"222":14,"247":9,"255":11,"292":0,"304":25,"307":10,"318":6,"326":10,"332":2,"348":0,"350":14,"385":0,"392":6,"393":4,"403":11,"404":15,"405":13,"421":12,"441":7,"446":10,"453":6,"454":10,"459":11,"461":12,"462":10,"463":11,"464":6,"465":11,"466":6,"469":3,"471":6,"476":6,"478":6,"486":2,"495":12,"506":0,"507":11,"541":13,"569":6,"581":10,"583":6,"590":13,"593":7,"612":8,"620":7,"622":11,"623":6,"628":10,"631":12,"632":8,"633":13,"634":11,"647":6,"658":7,"665":7,"666":11,"667":7,"669":6,"670":2,"672":12,"676":8,"678":10,"709":14,"711":16,"713":10,"715":8,"721":8,"731":18,"733":8,"747":14,"759":9,"760":8,"763":3,"773":6,"779":9,"781":11,"787":0,"798":9,"811":9,"813":11,"815":10,"854":13,"858":6,"866":11,"877":8,"913":12,"914":7,"915":8,"916":11,"934":8,"935":7,"936":9,"943":11,"944":11,"945":8,"947":11,"954":12,"990":0,"991":1,"992":8,"1010":0,"1012":11,"1021":10,"1047":11,"1054":6,"1055":12,"1056":9,"1069":7,"1072":11,"1078":10,"1080":8,"1082":0,"1098":11,"1100":7,"1101":11,"1102":6,"1109":11,"1112":7,"1139":7,"1140":8,"1148":0,"1149":0,"1154":0,"1155":5,"1170":7,"1171":10,"1179":6,"1180":5,"1185":10,"1189":12,"1192":0,"1198":12,"1201":2,"1206":7,"1207":6,"1213":5,"1214":12,"1217":9,"1225":2,"1241":11,"1243":7,"1245":9,"1251":10,"1255":6,"1272":11,"1278":11,"1303":11,"1314":13,"1317":7,"1318":7,"1319":7,"1321":8,"1338":12,"1345":10,"1349":2,"1353":12,"1356":29,"1359":9,"1371":11,"1374":6,"1375":0,"1392":7,"1410":10,"1411":10,"1412":15,"1414":11,"1415":11,"1416":6,"1424":6,"1429":10,"1430":14,"1446":12,"1449":11,"1451":7,"1455":9,"1465":11,"1491":11,"1498":9,"1502":9,"1526":0,"1533":11,"1537":0,"1541":0,"1547":0,"1548":0,"1549":0,"1550":0,"1552":10,"1565":19,"1568":11,"1571":27,"1588":12,"1592":11,"1602":2,"1615":2,"1619":6,"1620":10,"1627":11,"1631":0,"1638":15,"1669":0,"1675":0,"1699":5,"1710":8,"1724":11,"1739":7,"1771":15,"1773":14,"1791":12,"1792":11,"1794":10,"1796":10,"1807":11,"1808":11,"1851":10,"1853":11,"1864":10,"1910":6,"1928":12,"1929":6,"1934":6,"1945":9};
+  /* تحديد بداية المتن من تقسيم خريطة العناقيد مع إبقاء بقية نص التسميع الأصلي كما هو. */
+  var matnCache = {};
+  function mtWords(s) { return String(s == null ? "" : s).trim().split(/\s+/).filter(Boolean); }
+  function mtNorm(w) {
+    return String(w || "").replace(/[\u064B-\u065F\u0670\u0640]/g, "").replace(/[^\u0621-\u064A\u0671-\u06D3a-zA-Z0-9]/g, "");
+  }
+  function mtFind(x, seq, from) {
+    if (!seq.length) return -1;
+    outer: for (var i = from || 0; i <= x.length - seq.length; i++) {
+      for (var k = 0; k < seq.length; k++) if (x[i + k] !== seq[k]) continue outer;
+      return i;
+    }
+    return -1;
+  }
+  function mtTrim(d, index, opening, key) {
+    var x = mtWords(d.text), out = x.slice(index);
+    if (!out.length) return null;
+    var firstOpen = mtWords(opening)[0] || "";
+    /* إزالة علامة الاقتباس التي فتحت المتن في نهاية الإسناد فقط. */
+    while (out[0].length > 1 && "«“".indexOf(out[0].charAt(0)) >= 0 && firstOpen.charAt(0) !== out[0].charAt(0)) {
+      out[0] = out[0].slice(1);
+    }
+    return { words: out, offset: index, key: key };
+  }
+  function matnFromCard(d, h, key) {
+    var p = plainMap(h.p), o = plainMap(h.o), r = plainMap(h.r);
+    var combined = mtWords(o + r);
+    if (!combined.length) return null;
+    var x = mtWords(d.text), nx = x.map(mtNorm);
+    /* مطابقة حدود الحروف الأصلية أولًا. */
+    var target = (p + o).replace(/\s+/g, "");
+    var compact = "", positions = [];
+    for (var q = 0; q < d.text.length; q++) {
+      if (!/\s/.test(d.text.charAt(q))) { compact += d.text.charAt(q); positions.push(q); }
+    }
+    var pc = p.replace(/\s+/g, "").length;
+    var at = target ? compact.indexOf(target) : -1;
+    if (at >= 0) {
+      var leading = o.length - o.replace(/^\s+/, "").length;
+      var charAt = positions[at + pc];
+      if (charAt != null) {
+        var before = d.text.slice(0, charAt);
+        var prefix = mtWords(before);
+        var inside = before.length && !/\s/.test(before.charAt(before.length - 1));
+        var index = prefix.length - (inside ? 1 : 0);
+        if (index < x.length) {
+          var result = x.slice(index);
+          if (inside) {
+            var begin = before.length;
+            while (begin > 0 && !/\s/.test(before.charAt(begin - 1))) begin--;
+            result[0] = x[index].slice(before.length - begin);
+          }
+          if (result[0]) return { words: result, offset: index, key: key };
+        }
+      }
+    }
+    var full = mtWords(p + o + r);
+    var start = mtWords(p).length - (p.length && !/\s$/.test(p) ? 1 : 0);
+    var seq = full.slice(0, start + 1).map(mtNorm);
+    var found = mtFind(nx, seq, 0);
+    if (found >= 0) return mtTrim(d, found + start, o, key);
+    found = mtFind(nx, combined.slice(0, 5).map(mtNorm), 0);
+    if (found >= 0) return mtTrim(d, found, o, key);
+    return { words: combined, offset: 0, key: key, independent: true };
+  }
+  function matnFor(d) {
+    if (!mapLoaded || !d) return null;
+    var n = +d.n, h = null, key = "";
+    if (pl) {
+      h = mapSections[pl.bab + "|" + pl.tk + "|" + n] || null;
+      if (h) key = pl.bab + "|" + pl.tk + "|" + n;
+    }
+    /* عند الانتقال إلى حديث خارج القسم الحالي، استخدم ترتيبه كما تفعل مزامنة القائمة. */
+    if (pl && pl.hs.indexOf(n) < 0) { h = null; key = ""; }
+    if (!h) {
+      var foundLoc = locate(n);
+      if (foundLoc) {
+        key = foundLoc.bab.i + "|" + foundLoc.tk + "|" + n;
+        h = mapSections[key] || null;
+      }
+    }
+    if (!h && mapCards[String(n)]) { h = mapCards[String(n)].h; key = "map|" + n; }
+    if (!h) key = "fallback|" + n;
+    if (matnCache[key]) return matnCache[key];
+    var v = null;
+    if (h) v = matnFromCard(d, h, key);
+    if (!v && Object.prototype.hasOwnProperty.call(extraMatnStarts, String(n))) {
+      var extraIndex = extraMatnStarts[String(n)];
+      if (extraIndex > 0) v = mtTrim(d, extraIndex, "متن", key);
+    }
+    if (!v) v = { words: mtWords(d.text), offset: 0, key: key, fallback: true };
+    matnCache[key] = v;
+    return v;
+  }
+  window.__ruwatMatn = matnFor;
+  window.__ruwatVerifyMatn = function () {
+    var D = window.__tarteelDATA || [], by = {}, out = [];
+    D.forEach(function (d) { by[String(d.n)] = d; });
+    Object.keys(mapSections).forEach(function (key) {
+      var h = mapSections[key], d = by[String(h.n)];
+      var v = d ? matnFromCard(d, h, key) : null;
+      out.push({ n: +h.n, key: key, words: v ? v.words : [], offset: v ? v.offset : -1,
+        independent: !!(v && v.independent), opening: plainMap(h.o), rest: plainMap(h.r), intro: plainMap(h.p) });
+    });
+    return out;
+  };
+
+  function matnFinishLoading() {
+    document.documentElement.classList.remove("smMatnPending");
+  }
+  window.__ruwatSyncNarrator = function (d) {
+    var narrator = $("smNarrator"), row = $("smFullRow");
+    if (!narrator || !row) return;
+    var who = play && play.showwho && play.showwho[d.n];
+    narrator.textContent = who ? "الراوي: " + who : "";
+    row.classList.toggle("fullReading", !!(window.__tarteelReadState && window.__tarteelReadState().full));
+  };
+  function renderFullReading(host, d) {
+    var n = d.n, info = play && play.bk && play.bk[n];
+    var frag = document.createDocumentFragment();
+    var loc = locate(n) || (pl ? { bab: babOf(pl.bab), tk: pl.tk } : null);
+    var tk = loc ? loc.tk : "";
+    if (pl && mapSections[pl.bab + "|" + pl.tk + "|" + n]) tk = pl.tk;
+    if (info) {
+      var head = document.createElement("span");
+      head.className = "smHN";
+      head.style.background = (play.tkn && play.tkn[tk]) || "#34312d";
+      head.textContent = arn((play.seq && play.seq[n]) || "");
+      frag.appendChild(head);
+      var who = play.showwho && play.showwho[n];
+      if (who) {
+        var nw = document.createElement("span"); nw.className = "smNW"; nw.textContent = who;
+        frag.appendChild(nw);
+      }
+    }
+    var list = mtWords(d.text), brk = (play && play.paras && play.paras[n]) || [];
+    list.forEach(function (w, i) {
+      if (brk.indexOf(i) > 0) {
+        var pb = document.createElement("span"); pb.className = "smPB"; pb.setAttribute("aria-hidden", "true");
+        frag.appendChild(pb);
+      }
+      var sp = document.createElement("span"); sp.className = "smReadWord";
+      sp.textContent = info ? typoTok(w) : w;
+      frag.appendChild(sp); frag.appendChild(document.createTextNode(" "));
+    });
+    if (info) {
+      var og = document.createElement("span"); og.className = "smOrig"; og.textContent = info.o;
+      frag.appendChild(og);
+      (info.a || []).forEach(function (a) {
+        var ap = document.createElement("div"); ap.className = "smApx";
+        ap.appendChild(document.createTextNode(typoText(a[0]) + " "));
+        var ao = document.createElement("span"); ao.className = "smOrig"; ao.textContent = a[1];
+        ap.appendChild(ao); frag.appendChild(ap);
+      });
+    }
+    host.appendChild(frag);
+  }
+  window.__ruwatFull = renderFullReading;
+
+  function installFullReadingButton() {
+    if ($("smFullBtn")) return;
+    var meta = document.querySelector(".meta");
+    var row = document.createElement("div");
+    row.id = "smFullRow";
+    var btn = document.createElement("button");
+    btn.type = "button"; btn.id = "smFullBtn";
+    btn.setAttribute("aria-pressed", "false");
+    row.appendChild(btn);
+    var narrator = document.createElement("span");
+    narrator.id = "smNarrator";
+    row.appendChild(narrator);
+    var stage = document.querySelector(".stage");
+    if (stage && stage.parentNode) stage.parentNode.insertBefore(row, stage);
+    else if (meta) meta.appendChild(row);
+    var st = document.createElement("style");
+    st.textContent =
+      "#smFullRow{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:2px 8px 4px;flex:0 0 auto}" +
+      "html body #box .smNW{display:none!important}" +
+      "#smNarrator{flex:1;min-width:0;font-family:Cairo,sans-serif;font-size:13px;line-height:1.5;color:#4e463a;text-align:left;overflow-wrap:anywhere}" +
+      "#smNarrator:empty,#smFullRow.fullReading #smNarrator{display:none}" +
+      "html body #smFullBtn{box-sizing:border-box;min-height:44px;max-width:100%;margin:0;padding:6px 14px;border:1.5px solid #8b6f3e;border-radius:12px;background:#fffdf6;color:#4d3b22;font-family:inherit;font-size:14px;font-weight:700;line-height:1.3;white-space:normal;cursor:pointer;touch-action:manipulation}" +
+      "html body #smFullBtn.on{background:#f3cc6a;color:#2a2a28}" +
+      "html body #box.smReadingHidden{display:none!important}" +
+      "html body #smFullText{color:#2a2a28;font-weight:400}" +
+      "html.smBook body #smFullText{font-family:Amiri,serif;font-size:25px;line-height:1.8;text-align:justify;text-align-last:right;text-justify:inter-word;padding:0}" +
+      "#smFullText .smReadWord{font-weight:400}";
+    document.head.appendChild(st);
+    btn.addEventListener("click", function () {
+      if (typeof window.__tarteelToggleFull === "function") window.__tarteelToggleFull();
+    });
+  }
+
   function typoText(t) {
     return t.split(/(\s+)/).map(function (x) { return /^\s+$/.test(x) ? x : typoTok(x); }).join("");
   }
@@ -728,7 +923,10 @@ var syncInstalled = false;
       }
       var brk = (play.paras && play.paras[n]) || [];
       for (var k = 0; k < brk.length; k++) {
-        var at = box.querySelector('span.w[data-w="' + brk[k] + '"]');
+        var mv = typeof window.__tarteelMatnInfo === "function" ? window.__tarteelMatnInfo() : null;
+        var pos = brk[k] - (mv && !mv.independent ? mv.offset : 0);
+        if (pos <= 0 || (mv && mv.independent)) continue;
+        var at = box.querySelector('span.w[data-w="' + pos + '"]');
         if (at) { var pb = document.createElement("span"); pb.className = "smPB"; pb.setAttribute("aria-hidden", "true"); at.parentNode.insertBefore(pb, at); }
       }
       var seq = (play.seq && play.seq[n]) || "";
@@ -887,6 +1085,7 @@ var syncInstalled = false;
         if (di == null) return;
         pl = { bab: b.i, tk: sec.t, hs: sec.hs, i: i };
         if (window.__tarteelGetIdx() !== di) window.__tarteelGo(di);
+        else if (window.__tarteelRefreshMatn) window.__tarteelRefreshMatn();
         refreshMeta();
         closePicker();
         return;
@@ -964,7 +1163,16 @@ var syncInstalled = false;
 
   function start() {
     inject();
+    if (window.__tarteelToggleFull) installFullReadingButton();
     watchBox();
+    try {
+      startInitial();
+    } finally {
+      if (window.__tarteelRefreshMatn) window.__tarteelRefreshMatn();
+      matnFinishLoading();
+    }
+  }
+  function startInitial() {
     if (bootFromUrl()) return;
     var sv = loadSaved();
     if (sv && sv.bab && sv.tk) {
@@ -998,5 +1206,5 @@ var syncInstalled = false;
       }
       start();
     });
-  }).catch(function (e) { console.warn("ruwat-play", e); });
+  }).catch(function (e) { matnFinishLoading(); console.warn("ruwat-play", e); });
 })();
