@@ -57,7 +57,7 @@
 var syncInstalled = false;
   /* ترتيب التسميع حسب خريطة العناقيد — قراءة فقط من بياناتها.
      تبقى الأحاديث المدمجة في الخريطة ضمن التسميع، وتأتي مباشرة بعد الحديث الذي يجمعها. */
-  var mapCards = {}, mapMerged = {}, mapSections = {}, mapLoaded = false;
+  var mapCards = {}, mapMerged = {}, mapSections = {}, mapLoaded = false, pickerMap = null;
   function plainMap(v) {
     var t = document.createElement("template");
     t.innerHTML = String(v == null ? "" : v).replace(/<br[^>]*>/gi, " ");
@@ -65,6 +65,7 @@ var syncInstalled = false;
   }
   function applyMapOrder(j) {
     if (!j || !j.babs || !play) throw new Error("map data unavailable");
+    pickerMap = j;
     mapCards = {}; mapMerged = {}; mapSections = {};
     var ranks = {}, positions = {};
     Object.keys(j.babs).sort(function (a, b) { return +a - +b; }).forEach(function (bk) {
@@ -343,44 +344,301 @@ var syncInstalled = false;
 
   function closePicker() {
     var ov = $("smOverlay");
-    if (ov) ov.classList.remove("on");
+    if (ov && ov.classList.contains("on")) {
+      ov.classList.remove("on");
+      if (pickerOverflow !== null) {
+        document.body.style.overflow = pickerOverflow;
+        pickerOverflow = null;
+      }
+      var back = $("smPickBtn");
+      if (back && ov.contains(document.activeElement)) back.focus({ preventScroll: true });
+    }
   }
   function resumeIndex(saved) {
     var sec = secOf(babOf(+saved.bab), saved.tk);
     var ix = sec ? sec.hs.indexOf(+saved.n) : -1;
     return ix >= 0 ? ix : (saved.i || 0);
   }
-  function openPicker(level, babI) {
+  /* قائمة أحاديث القسم: نفس ترتيب التسميع، ومقسمة حسب مجموعات خريطة العناقيد. */
+  var pickerIndex = null, pickerView = null, pickerCache = {}, pickerOverflow = null;
+  function pkIndex() {
+    if (pickerIndex) return pickerIndex;
+    var idx = { exact: {}, direct: {}, mergedExact: {}, merged: {} };
+    var j = pickerMap;
+    if (j && j.babs) {
+      Object.keys(j.babs).sort(function (a, b) { return +a - +b; }).forEach(function (bk) {
+        var b = j.babs[bk], rw = isMapRuwat(b);
+        var secs = [];
+        if (rw) b.nr.forEach(function (nr, ni) { nr.s.forEach(function (s) { secs.push({ s: s, nr: nr, ni: ni }); }); });
+        else b.forEach(function (s) { secs.push({ s: s, nr: null, ni: -1 }); });
+        secs.forEach(function (x) {
+          var s = x.s;
+          var hs = s.cl ? s.cl.reduce(function (a, c) { return a.concat(c.L); }, []) : (s.L || []);
+          hs.forEach(function (h) {
+            var rec = { h: h, bab: +bk, tk: s.t, nr: x.nr ? plainMap(x.nr.name) : "", ni: x.ni, host: null };
+            var n = String(h.n), key = (+bk) + "|" + s.t + "|" + n;
+            if (!idx.exact[key]) idx.exact[key] = rec;
+            if (!idx.direct[n]) idx.direct[n] = rec;
+            var merged = (h.includes || []).map(String);
+            (h.variants || []).forEach(function (v) { if (v && v.n != null) merged.push(String(v.n)); });
+            merged.forEach(function (m) {
+              var mr = { h: h, bab: +bk, tk: s.t, nr: rec.nr, ni: rec.ni, host: h.n };
+              var mk = (+bk) + "|" + s.t + "|" + m;
+              if (!idx.mergedExact[mk]) idx.mergedExact[mk] = mr;
+              if (!idx.merged[m]) idx.merged[m] = mr;
+            });
+          });
+        });
+      });
+    }
+    pickerIndex = idx;
+    return idx;
+  }
+  function pkDone() {
+    try {
+      var d = JSON.parse(localStorage.getItem("khAH_done") || "{}");
+      return d && typeof d === "object" ? d : {};
+    } catch (e) { return {}; }
+  }
+  function pkNorm(v) {
+    return String(v == null ? "" : v)
+      .replace(/[٠-٩]/g, function (d) { return String("٠١٢٣٤٥٦٧٨٩".indexOf(d)); })
+      .replace(/[۰-۹]/g, function (d) { return String("۰۱۲۳۴۵۶۷۸۹".indexOf(d)); })
+      .replace(/[\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g, "")
+      .replace(/[أإآٱ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه")
+      .replace(/[^\u0600-\u06FFa-zA-Z0-9]+/g, " ").trim().toLowerCase();
+  }
+  function pkDataIndex() {
+    var D = window.__tarteelDATA || [], out = {};
+    for (var i = 0; i < D.length; i++) out[String(D[i].n)] = i;
+    return out;
+  }
+  function pkEntries(b, s) {
+    var ck = b.i + "|" + s.t;
+    if (pickerCache[ck]) return pickerCache[ck];
+    var idx = pkIndex(), data = pkDataIndex(), D = window.__tarteelDATA || [];
+    var entries = s.hs.map(function (n, i) {
+      var key = String(n), sk = b.i + "|" + s.t + "|" + key;
+      var rec = idx.exact[sk] || idx.mergedExact[sk] || idx.direct[key] || idx.merged[key] || null;
+      var h = rec && rec.host == null ? rec.h : null;
+      var dk = h ? String(h.uid || h.n) : key;
+      var opening = openingFor(n);
+      var group = rec && rec.h.g ? plainMap(rec.h.g) : (rec && rec.h.g ? String(rec.h.g) : "أحاديث أخرى");
+      var nr = "";
+      if (isMapRuwat(pickerMap && pickerMap.babs[String(b.i)])) {
+        nr = rec ? rec.nr : "";
+        if (!nr) {
+          var w = play.who && play.who[n];
+          nr = (w && (w.label || w.name)) || "رواة آخرون";
+        }
+      }
+      var di = data[key], d = di == null ? null : D[di];
+      var seq = play.seq && play.seq[n] != null ? play.seq[n] : "";
+      return {
+        n: n, i: i, dk: dk, opening: opening, group: group, nr: nr,
+        nrKey: rec && rec.nr ? String(rec.ni) : nr,
+        host: rec ? rec.host : null, seq: seq, di: di,
+        search: pkNorm([opening, group, nr, h ? plainMap(h.o) + " " + plainMap(h.r) : "", d && d.text ? d.text : ""].join(" "))
+      };
+    });
+    pickerCache[ck] = entries;
+    return entries;
+  }
+  function pkSync() {
+    syncCurrent();
+    if (!pl) return;
+    var b = babOf(pl.bab), s = secOf(b, pl.tk);
+    if (!s) return;
+    var D = window.__tarteelDATA, get = window.__tarteelGetIdx;
+    var current = D && get && D[get()] ? D[get()].n : pl.hs[pl.i];
+    var i = s.hs.indexOf(current);
+    if (i >= 0) {
+      pl.hs = s.hs;
+      pl.i = i;
+      refreshMeta();
+    }
+  }
+  function pkOpenCurrent() {
+    pkSync();
+    if (pl) openPicker("list", pl.bab, pl.tk);
+    else openPicker("bab");
+  }
+  function pkGroupHtml(entries, done) {
+    var groups = [];
+    entries.forEach(function (e) {
+      var last = groups[groups.length - 1];
+      if (!last || last.name !== e.group) { last = { name: e.group, entries: [] }; groups.push(last); }
+      last.entries.push(e);
+    });
+    return groups.map(function (g) {
+      var current = g.entries.some(function (e) { return pkIsCurrent(e); });
+      var nd = g.entries.filter(function (e) { return !!done[e.dk]; }).length;
+      var open = current || (!pickerView.hasCurrent && !pkFirstOpened());
+      if (open) pickerView.opened = true;
+      return '<details class="pkGroup"' + (open ? " open" : "") + '><summary><span class="pkArrow" aria-hidden="true">◂</span>' +
+        '<span class="pkName">' + esc(g.name) + '</span>' +
+        (nd ? '<span class="pkGroupDone" title="المحفوظ">✓ ' + arn(nd) + '</span>' : '') +
+        '<span class="pkCount">' + arn(g.entries.length) + '</span></summary><div class="pkItems">' +
+        g.entries.map(function (e) {
+          var cur = pkIsCurrent(e), dn = !!done[e.dk];
+          return '<button type="button" class="pkItem' + (cur ? " pkCurrent" : "") + (dn ? " pkDone" : "") +
+            '" data-pk-n="' + esc(e.n) + '" data-dk="' + esc(e.dk) + '"' + (cur ? ' aria-current="true"' : "") + '>' +
+            '<span class="pkNum"><small>الحديث</small>' + arn(e.n) + '</span>' +
+            '<span class="pkText"><span class="pkWords">' + esc(e.opening || "بدون بداية") + '</span>' +
+            '<span class="pkMeta">الترتيب ' + arn(e.i + 1) +
+            (e.host != null ? ' · مع الحديث ' + arn(e.host) : '') +
+            (cur ? ' · الحديث الحالي' : '') + '</span></span>' +
+            (dn ? '<span class="pkMark">✓ حفظته</span>' : '') + '</button>';
+        }).join("") + '</div></details>';
+    }).join("");
+  }
+  function pkFirstOpened() { return !!(pickerView && pickerView.opened); }
+  function pkIsCurrent(e) {
+    return !!(pl && pickerView && +pl.bab === +pickerView.bab && pl.tk === pickerView.tk && pl.hs[pl.i] === e.n);
+  }
+  function pkRenderList(babI, tk) {
+    var b = babOf(+babI); if (!b) return openPicker("bab");
+    var s = secOf(b, tk) || (pl && +pl.bab === +b.i ? secOf(b, pl.tk) : null) || b.s[0];
+    if (!s) return openPicker("bab");
+    pickerView = { bab: b.i, tk: s.t, hasCurrent: false, opened: false };
+    var entries = pkEntries(b, s), done = pkDone();
+    pickerView.hasCurrent = entries.some(pkIsCurrent);
+    var nd = entries.filter(function (e) { return !!done[e.dk]; }).length;
+    var same = pl && +pl.bab === +b.i && pl.tk === s.t;
+    var html = '<div class="pkTop"><div class="smH"><button type="button" class="smBack" id="smPickBack">الأبواب</button><h3>' +
+      esc(b.t) + '</h3><button type="button" class="smX" id="smPickClose">إغلاق</button></div>' +
+      '<div class="pkControls"><label class="pkSelect"><span>التخريج</span><select id="pkTk" aria-label="اختر التخريج">' +
+      b.s.map(function (x) { return '<option value="' + esc(x.t) + '"' + (x.t === s.t ? " selected" : "") + '>' + esc(x.t) + ' (' + arn(x.hs.length) + ')</option>'; }).join("") +
+      '</select></label><input type="search" id="pkSearch" aria-label="البحث في أحاديث هذا القسم" placeholder="ابحث برقم الحديث أو بكلماته أو مجموعته" autocomplete="off"></div>' +
+      '<div class="pkSummary"><span>' + (same ? 'موضعي: ' + arn(pl.i + 1) + ' / ' + arn(s.hs.length) : 'عدد الأحاديث: ' + arn(s.hs.length)) +
+      ' · المحفوظ: ' + arn(nd) + '</span></div>' +
+      '<div class="pkActions"><button type="button" data-pk-action="expand">فتح الكل</button><button type="button" data-pk-action="collapse">طيّ الكل</button>' +
+      (same ? '<button type="button" data-pk-action="current">الحديث الحالي</button>' : '') +
+      (!same && pl ? '<button type="button" data-pk-action="return">العودة إلى قسمي</button>' : '') +
+      '</div></div>';
+    html += '<p id="pkResult" class="pkResult" role="status" hidden></p><div id="pkList">';
+    var rw = isMapRuwat(pickerMap && pickerMap.babs[String(b.i)]);
+    if (rw) {
+      var comps = [];
+      entries.forEach(function (e) {
+        var last = comps[comps.length - 1];
+        if (!last || last.key !== e.nrKey) { last = { key: e.nrKey, name: e.nr, entries: [] }; comps.push(last); }
+        last.entries.push(e);
+      });
+      comps.forEach(function (c, ci) {
+        var open = c.entries.some(pkIsCurrent) || (!pickerView.hasCurrent && ci === 0);
+        var dn = c.entries.filter(function (e) { return !!done[e.dk]; }).length;
+        html += '<details class="pkComp"' + (open ? " open" : "") + '><summary><span class="pkArrow" aria-hidden="true">◂</span><span class="pkName">' +
+          esc(c.name) + '</span>' + (dn ? '<span class="pkGroupDone">✓ ' + arn(dn) + '</span>' : '') +
+          '<span class="pkCount">' + arn(c.entries.length) + '</span></summary><div class="pkCompBody">' + pkGroupHtml(c.entries, done) + '</div></details>';
+      });
+    } else html += pkGroupHtml(entries, done);
+    html += '</div>';
+    $("smPickBody").innerHTML = html;
+    $("smOverlay").scrollTop = 0;
+    pkToCurrent(false);
+  }
+  function pkToCurrent(openIt) {
+    var cur = document.querySelector("#smPickBody .pkCurrent");
+    if (!cur) return;
+    if (openIt) {
+      var search = $("pkSearch");
+      if (search && search.value) { search.value = ""; pkFilter(); }
+      var p = cur.parentElement;
+      while (p && p.id !== "smPickBody") { if (p.tagName === "DETAILS") p.open = true; p = p.parentElement; }
+    }
+    if (!cur.getClientRects().length) return;
+    var ov = $("smOverlay"), top = document.querySelector("#smPickBody .pkTop");
+    var offset = top ? top.getBoundingClientRect().height : 0;
+    // Keep the beginning in view for the first hadith.
+    var epos = pickerView && pl ? pl.i : 0;
+    if (!openIt && epos === 0) { ov.scrollTop = 0; return; }
+    var r = cur.getBoundingClientRect(), o = ov.getBoundingClientRect();
+    ov.scrollTop += r.top - o.top - Math.min(offset, ov.clientHeight * .45) - 70;
+  }
+  var pkBeforeSearch = null;
+  function pkFilter() {
+    if (!pickerView) return;
+    var input = $("pkSearch"), list = $("pkList");
+    if (!input || !list) return;
+    var b = babOf(pickerView.bab), s = secOf(b, pickerView.tk);
+    var entries = pkEntries(b, s), byN = {};
+    entries.forEach(function (e) { byN[String(e.n)] = e; });
+    var q = pkNorm(input.value), tokens = q ? q.split(/\s+/) : [];
+    var details = Array.prototype.slice.call(list.querySelectorAll("details"));
+    if (q && !pkBeforeSearch) pkBeforeSearch = details.map(function (d) { return d.open; });
+    var count = 0;
+    Array.prototype.forEach.call(list.querySelectorAll(".pkItem"), function (el) {
+      var e = byN[el.getAttribute("data-pk-n")];
+      var match = !q;
+      if (q && e) {
+        if (/^\d+$/.test(q)) match = String(e.n) === String(+q);
+        else match = tokens.every(function (t) { return e.search.indexOf(t) >= 0; });
+      }
+      el.hidden = !match;
+      if (match) count++;
+    });
+    details.forEach(function (d, i) {
+      var visible = d.querySelectorAll(".pkItem:not([hidden])").length;
+      d.hidden = !!q && !visible;
+      var c = d.querySelector(":scope > summary .pkCount");
+      if (c) c.textContent = arn(q ? visible : d.querySelectorAll(".pkItem").length);
+      if (q && visible) d.open = true;
+      else if (!q && pkBeforeSearch) d.open = !!pkBeforeSearch[i];
+    });
+    if (!q) pkBeforeSearch = null;
+    var result = $("pkResult");
+    result.hidden = !q;
+    result.textContent = q ? (count ? "نتائج البحث: " + arn(count) : "لا توجد نتائج في هذا القسم. يمكنك اختيار تخريج آخر أو باب آخر.") : "";
+  }
+
+  function openPicker(level, babI, tk) {
     var ov = $("smOverlay"); if (!ov) return;
+    if (!play) return;
+    if (!ov.classList.contains("on")) {
+      pickerOverflow = document.body.style.overflow;
+      document.body.style.overflow = "hidden";
+    }
     ov.classList.add("on");
+    ov.setAttribute("role", "dialog");
+    ov.setAttribute("aria-modal", "true");
+    ov.setAttribute("aria-label", "قائمة أحاديث التسميع");
     var body = $("smPickBody"); if (!body) return;
+    pkBeforeSearch = null;
+    ov.scrollTop = 0;
+    if (level === "list") { pkRenderList(babI, tk); return; }
+    pickerView = null;
     var saved = loadSaved();
     if (!level || level === "bab") {
       var html = '<div class="smH"><button type="button" class="smX" id="smPickClose">إغلاق</button><h3>اختر باب الراوي</h3></div>';
       if (saved && saved.bab) {
         var sb = babOf(saved.bab);
         if (sb) html += '<button type="button" class="smResume" data-resume="1">متابعة: ' +
-          esc(sb.name) + " · " + esc(saved.tk) + " · " + arn(resumeIndex(saved) + 1) + "</button>";
+          esc(sb.name) + " · " + esc(saved.tk) + " · " + arn(resumeIndex(saved) + 1) +
+          (secOf(sb, saved.tk) ? " / " + arn(secOf(sb, saved.tk).hs.length) : "") + "</button>";
       }
+      if (pl) html += '<button type="button" class="pkReturn" data-pk-action="return">العودة إلى أحاديث قسمي</button>';
+      html += '<div class="pkBabGrid">';
       for (var i = 0; i < play.babs.length; i++) {
         var b = play.babs[i];
         html += '<button type="button" class="smBab" data-bab="' + b.i +
           '" style="--c:' + b.col + '"><span class="smBi">' + arn(b.i) + '</span><span class="smBt">' +
           esc(b.t) + '</span><span class="smBc">' + arn(b.c) + '</span></button>';
       }
-      body.innerHTML = html;
+      body.innerHTML = html + '</div>';
       return;
     }
     var b = babOf(babI); if (!b) return openPicker("bab");
-    var html = '<div class="smH"><button type="button" class="smBack" id="smPickBack">▶ الأبواب</button><h3>' +
-      esc(b.t) + "</h3></div>";
+    var html = '<div class="smH"><button type="button" class="smBack" id="smPickBack">الأبواب</button><h3>' +
+      esc(b.t) + '</h3><button type="button" class="smX" id="smPickClose">إغلاق</button></div>';
     for (var i = 0; i < b.s.length; i++) {
       var s = b.s[i], c = tkc(s.t);
       var prev = (s.hs && s.hs.length) ? openingFor(s.hs[0]) : "";
       html += '<button type="button" class="smSec" data-bab="' + b.i + '" data-sec="' + esc(s.t) +
         '"><span class="smTk" style="color:' + c[0] + ";background:" + c[1] + ";border-color:" + c[0] + '">' +
         esc(s.t) + '</span><span class="smSc">(' + arn(s.hs.length) + ')</span>' +
-        (prev ? '<span class="smPrev">' + esc(prev) + "</span>" : "") + "</button>";
+        (prev ? '<span class="smPrev">' + esc(prev) + "</span>" : "") + "</button>" +
+        '<button type="button" class="pkBrowse" data-pk-browse="' + b.i + '" data-pk-tk="' + esc(s.t) + '">عرض أحاديث «' + esc(s.t) + '» حسب العناقيد</button>';
     }
     body.innerHTML = html;
   }
@@ -515,10 +773,14 @@ var syncInstalled = false;
       "#micRow>#btnPrevH:disabled,#micRow>#btnNextH:disabled{opacity:.4}"
     ].join("");
     document.head.appendChild(st);
+    var pkStyle = document.createElement("style");
+    pkStyle.id = "smPickerStyle";
+    pkStyle.textContent = "\n#smOverlay,#smOverlay *{box-sizing:border-box}\nhtml body #smOverlay{overscroll-behavior:contain;direction:rtl;color:#26292e}\nhtml body #smOverlay #smPickBody{padding-top:0;max-width:900px;text-align:right}\nhtml body #smOverlay [hidden]{display:none!important}\nhtml body #smOverlay .pkTop{padding-bottom:8px}\nhtml body #smOverlay .smH{align-items:center;gap:8px;min-height:60px;z-index:3}\nhtml body #smOverlay .smH h3{min-width:0;font-size:18px;overflow-wrap:anywhere}\nhtml body #smOverlay .smH button{flex:0 0 auto;min-height:44px;padding:6px 12px;white-space:nowrap}\nhtml body #smOverlay .pkControls{display:grid;grid-template-columns:1fr;gap:8px;margin-top:4px}\nhtml body #smOverlay .pkSelect{display:flex;align-items:center;gap:8px;font-weight:700;min-width:0}\nhtml body #smOverlay select,html body #smOverlay input{width:100%;min-width:0;min-height:46px;border:1px solid #bdb5a6;border-radius:12px;background:#fff;color:#26292e;font:inherit;font-size:16px;padding:8px 12px;margin:0}\nhtml body #smOverlay .pkSummary{display:flex;justify-content:space-between;gap:8px;margin:10px 0 6px;font-size:14px;font-weight:700;color:#494238}\nhtml body #smOverlay .pkActions{display:flex;flex-wrap:wrap;gap:6px}\nhtml body #smOverlay .pkActions button{min-height:42px;padding:5px 11px;border:1px solid #cfc6b6;border-radius:10px;background:#fffdf8;color:#34312d;font:inherit;font-size:14px;cursor:pointer}\nhtml body #smOverlay .pkResult{margin:4px 0 10px;color:#34312d;font-weight:700}\nhtml body #smOverlay #pkList details{margin:0 0 9px;border:1px solid #d9d1c2;border-radius:14px;background:#fffdf8;overflow:hidden}\nhtml body #smOverlay #pkList summary{display:flex;align-items:center;gap:9px;list-style:none;min-height:50px;padding:9px 12px;background:#efede8;color:#292722;font-size:16px;font-weight:700;cursor:pointer;line-height:1.5;user-select:none;-webkit-tap-highlight-color:transparent}\nhtml body #smOverlay #pkList summary::-webkit-details-marker{display:none}\nhtml body #smOverlay #pkList summary::marker{content:\"\"}\nhtml body #smOverlay .pkArrow{display:inline-block;flex:0 0 auto;font-size:12px;transition:transform .15s}\nhtml body #smOverlay details[open]>summary .pkArrow{transform:rotate(-90deg)}\nhtml body #smOverlay .pkName{flex:1;min-width:0;overflow-wrap:anywhere}\nhtml body #smOverlay .pkCount{flex:0 0 auto;min-width:30px;text-align:center;border-radius:999px;background:#fff;padding:1px 9px;font-size:14px;color:#292722}\nhtml body #smOverlay .pkGroupDone{flex:0 0 auto;font-size:13px;color:#494238;font-weight:600}\nhtml body #smOverlay .pkItems{display:grid;grid-template-columns:minmax(0,1fr);gap:7px;padding:8px}\nhtml body #smOverlay #pkList .pkComp{border-color:#bdb7ac}\nhtml body #smOverlay #pkList .pkComp>summary{background:#34312d;color:#fff;font-size:17px;min-height:54px}\nhtml body #smOverlay #pkList .pkComp>summary .pkGroupDone{color:#f1eee8}\nhtml body #smOverlay .pkCompBody{padding:8px 7px 0;background:#f6f2e7}\nhtml body #smOverlay .pkItem{display:flex;align-items:center;gap:10px;width:100%;min-width:0;min-height:64px;margin:0;padding:8px 10px;border:1px solid #e1dacd;border-right:4px solid #c9c1b4;border-radius:11px;background:#fff;color:#26292e;font:inherit;text-align:right;cursor:pointer;box-shadow:none}\nhtml body #smOverlay .pkNum{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:48px;padding:2px 6px;border-radius:9px;background:#efede8;color:#292722;font-size:16px;font-weight:700;line-height:1.3}\nhtml body #smOverlay .pkNum small{font-size:11px;font-weight:500;color:#534c42}\nhtml body #smOverlay .pkText{display:flex;flex-direction:column;flex:1;min-width:0;overflow-wrap:anywhere}\nhtml body #smOverlay .pkWords{font-family:Amiri,serif;font-size:21px;font-weight:700;line-height:1.65;color:#26292e}\nhtml body #smOverlay .pkMeta{font-size:12px;line-height:1.5;color:#5d5549}\nhtml body #smOverlay .pkMark{flex:0 0 auto;align-self:center;font-size:12px;font-weight:700;border-radius:999px;padding:4px 8px;background:#e8e5df;color:#34312d;white-space:nowrap}\nhtml body #smOverlay .pkItem.pkDone{background:#f5f3ef}\nhtml body #smOverlay .pkItem.pkCurrent{background:#fff3ce;border-color:#8c6d2b;border-right:4px solid #34312d}\nhtml body #smOverlay .pkCurrent .pkNum{background:#34312d;color:#fff}\nhtml body #smOverlay .pkCurrent .pkNum small{color:#fff}\nhtml body #smOverlay .pkBrowse,html body #smOverlay .pkReturn{display:block;width:100%;min-height:44px;padding:8px 12px;border:1px solid #cfc6b6;border-radius:11px;background:#efede8;color:#292722;font:inherit;font-size:14px;font-weight:700;cursor:pointer;text-align:right}\nhtml body #smOverlay .pkBrowse{margin:-5px 0 12px}\nhtml body #smOverlay .pkReturn{margin:0 0 10px}\nhtml body #smOverlay button:focus-visible,html body #smOverlay summary:focus-visible,html body #smOverlay input:focus-visible,html body #smOverlay select:focus-visible{outline:3px solid #34312d;outline-offset:2px}\n@media(max-width:359px){\n html body #smOverlay #smPickBody{padding-left:8px;padding-right:8px}\n html body #smOverlay .smH{flex-wrap:wrap}\n html body #smOverlay .smH h3{font-size:16px}\n html body #smOverlay .pkItem{gap:7px;padding:7px}\n html body #smOverlay .pkNum{min-width:42px}\n html body #smOverlay .pkWords{font-size:19px}\n html body #smOverlay .pkMark{font-size:11px;padding:3px 5px}\n}\n@media(min-width:700px){\n html body #smOverlay #smPickBody{padding-left:20px;padding-right:20px}\n html body #smOverlay .pkControls{grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr)}\n html body #smOverlay .pkItems,html body #smOverlay .pkBabGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}\n html body #smOverlay .pkBabGrid{gap:0 10px}\n html body #smOverlay .smH h3{font-size:21px}\n html body #smOverlay .pkWords{font-size:23px}\n}\n@media(prefers-reduced-motion:reduce){html body #smOverlay .pkArrow{transition:none}}\n";
+    document.head.appendChild(pkStyle);
 
     var bar = document.createElement("div");
     bar.id = "smBar";
-    bar.innerHTML = '<button type="button" id="smPickBtn" aria-label="اختر بابًا للتسميع"><span class="smNow">اختر بابًا للتسميع</span><span class="smNowP">☰</span></button><button type="button" id="smMemoBtn" style="display:none" aria-label="بداية الحديث">بداية<br>الحديث</button>';
+    bar.innerHTML = '<button type="button" id="smPickBtn" aria-haspopup="dialog" aria-controls="smOverlay" title="عرض أحاديث القسم حسب العناقيد"><span class="smNow">اختر بابًا للتسميع</span><span class="smNowP">☰</span></button><button type="button" id="smMemoBtn" style="display:none" aria-label="بداية الحديث">بداية<br>الحديث</button>';
     var meta = document.querySelector(".meta");
     var stack = document.querySelector(".stack") || document.querySelector("main");
     if (meta && meta.parentNode) meta.parentNode.insertBefore(bar, meta);
@@ -539,7 +801,7 @@ var syncInstalled = false;
         e.target.closest("#smPickClose") || e.target.closest("#smPickBack") || e.target.closest("[data-resume]")) : null;
       if (!t) return;
       if (t.id === "smMemoBtn") { memoOn = !memoOn; try { localStorage.setItem("smMemoOn", memoOn ? "1" : "0"); } catch (e2) {} refreshMeta(); return; }
-      if (t.id === "smPickBtn") { openPicker("bab"); return; }
+      if (t.id === "smPickBtn") { pkOpenCurrent(); return; }
       if (t.id === "smPickClose") { closePicker(); return; }
       if (t.id === "smPickBack") { openPicker("bab"); return; }
       if (t.getAttribute("data-resume")) {
@@ -547,8 +809,69 @@ var syncInstalled = false;
         if (sv) startSection(sv.bab, sv.tk, sv.n);
         return;
       }
-      if (t.classList.contains("smBab")) { openPicker("sec", +t.getAttribute("data-bab")); return; }
+      if (t.classList.contains("smBab")) {
+        var selected = babOf(+t.getAttribute("data-bab"));
+        if (selected && selected.s.length) openPicker("list", selected.i, pl && +pl.bab === +selected.i ? pl.tk : selected.s[0].t);
+        return;
+      }
       if (t.classList.contains("smSec")) { startSection(t.getAttribute("data-bab"), t.getAttribute("data-sec")); return; }
+    });
+
+    ov.addEventListener("click", function (e) {
+      var el = e.target.closest ? e.target.closest("[data-pk-n],[data-pk-action],[data-pk-browse]") : null;
+      if (!el) return;
+      if (el.hasAttribute("data-pk-browse")) {
+        openPicker("list", +el.getAttribute("data-pk-browse"), el.getAttribute("data-pk-tk"));
+        return;
+      }
+      if (el.hasAttribute("data-pk-n") && pickerView) {
+        var n = +el.getAttribute("data-pk-n");
+        var b = babOf(pickerView.bab), sec = secOf(b, pickerView.tk);
+        if (!sec) return;
+        var i = sec.hs.indexOf(n);
+        if (i < 0) return;
+        var di = pkDataIndex()[String(n)];
+        if (di == null) return;
+        pl = { bab: b.i, tk: sec.t, hs: sec.hs, i: i };
+        if (window.__tarteelGetIdx() !== di) window.__tarteelGo(di);
+        refreshMeta();
+        closePicker();
+        return;
+      }
+      var action = el.getAttribute("data-pk-action");
+      if (action === "expand" || action === "collapse") {
+        Array.prototype.forEach.call(ov.querySelectorAll("#pkList details"), function (d) { if (!d.hidden) d.open = action === "expand"; });
+      } else if (action === "current") pkToCurrent(true);
+      else if (action === "return") pkOpenCurrent();
+      else if (action === "sections" && pickerView) openPicker("sec", pickerView.bab);
+    });
+    ov.addEventListener("input", function (e) { if (e.target && e.target.id === "pkSearch") pkFilter(); });
+    ov.addEventListener("change", function (e) {
+      if (e.target && e.target.id === "pkTk" && pickerView) openPicker("list", pickerView.bab, e.target.value);
+    });
+    window.addEventListener("keydown", function (e) {
+      if (!ov.classList.contains("on")) return;
+      if (e.key === "Escape") { e.preventDefault(); e.stopImmediatePropagation(); closePicker(); return; }
+      if (e.code === "Space" || e.code === "ArrowLeft" || e.code === "ArrowRight" || e.code === "ArrowUp" || e.code === "ArrowDown" || e.key === "Enter") {
+        // Allow native typing and controls, without triggering recitation shortcuts behind the list.
+        e.stopImmediatePropagation();
+      } else if (e.key === "Tab") {
+        var focusable = Array.prototype.filter.call(ov.querySelectorAll("button,input,select,summary"), function (x) {
+          return !x.disabled && x.getClientRects().length && !x.closest("[hidden]");
+        });
+        if (!focusable.length) return;
+        var first = focusable[0], last = focusable[focusable.length - 1];
+        if (e.shiftKey && (document.activeElement === first || !ov.contains(document.activeElement))) { e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && (document.activeElement === last || !ov.contains(document.activeElement))) { e.preventDefault(); first.focus(); }
+      }
+    }, true);
+    window.addEventListener("storage", function (e) {
+      if (e.key === "khAH_done" && ov.classList.contains("on") && pickerView) {
+        var q = $("pkSearch") ? $("pkSearch").value : "";
+        var v = pickerView;
+        openPicker("list", v.bab, v.tk);
+        if (q) { $("pkSearch").value = q; pkFilter(); }
+      }
     });
 
     document.addEventListener("click", function (e) {
