@@ -2949,5 +2949,69 @@ html body #appLogoWrap .appLogoSub::before,html body #appLogoWrap .appLogoSub::a
 }
 @media(max-height:500px){html body #appLogoWrap.appLogoWrap{display:none!important}}
 </style>
+<script>/* اختبار الغريب */
+(function () {
+  if (document.getElementById("btnGharib")) return;
+  var st = document.createElement("style");
+  st.textContent = [
+    "#btnGharib{display:inline-flex;align-items:center;gap:6px;padding:8px 12px;border-radius:12px;border:1px solid #5a3a1e;background:#e8d9b9;color:#5a3a1e;font:inherit;font-weight:700;cursor:pointer;white-space:nowrap;flex:0 0 auto}",
+    "html body .toolbar>#btnGharib{border-right-color:#4b4e54!important}",
+    "#ghOverlay{display:none;position:fixed;inset:0;z-index:100002;background:#f3e9d2;direction:rtl}#ghOverlay.on{display:block}",
+    "#ghPanel{position:absolute;inset:0;display:flex;flex-direction:column;padding:0;padding-top:max(8px,calc(env(safe-area-inset-top,0px) + 6px));padding-bottom:max(8px,env(safe-area-inset-bottom,0px));box-sizing:border-box}",
+    "#ghPanel .ghHead{display:flex;align-items:center;gap:8px;padding:8px 12px;flex:0 0 auto}",
+    "#ghPanel .ghHead h3{margin:0;flex:1;font-size:17px;color:#5a3a1e}",
+    "#ghClose{border:0;background:#5a3a1e;color:#f3e9d2;border-radius:12px;padding:10px 16px;font:inherit;font-weight:700;cursor:pointer}",
+    "#ghFrame{flex:1;width:100%;border:0;background:#f6f2e7;min-height:0}"
+  ].join("");
+  document.head.appendChild(st);
+  var btn = document.createElement("button");
+  btn.type = "button"; btn.id = "btnGharib"; btn.setAttribute("aria-label", "اختبار الغريب");
+  btn.innerHTML = '<span aria-hidden="true">❖</span><span>اختبار الغريب</span>';
+  var tb = document.querySelector(".toolbar"), an = document.getElementById("btnTakhrij");
+  if (tb) { if (an && an.parentNode === tb) tb.insertBefore(btn, an.nextSibling); else tb.appendChild(btn); }
+  var ov = document.createElement("div"); ov.id = "ghOverlay";
+  ov.innerHTML = '<div id="ghPanel" role="dialog" aria-label="اختبار الغريب"><div class="ghHead"><h3>اختبار الغريب</h3><button type="button" id="ghClose">✕ إغلاق</button></div><iframe id="ghFrame" title="اختبار الغريب" src="about:blank"></iframe></div>';
+  document.body.appendChild(ov);
+  var loaded = false;
+  btn.addEventListener("click", function () {
+    var fr = document.getElementById("ghFrame");
+    if (!loaded) { fr.src = "gharib-quiz.html"; loaded = true; }
+    ov.classList.add("on");
+  });
+  document.getElementById("ghClose").addEventListener("click", function () { ov.classList.remove("on"); });
+})();
+</script>
+<script>/* اختبار الباب */
+(function () {
+  if (document.getElementById("btnBabQuiz")) return;
+  var st = document.createElement("style");
+  st.textContent = [
+    "#btnBabQuiz{display:inline-flex;align-items:center;gap:6px;padding:8px 12px;border-radius:12px;border:1px solid #5a3a1e;background:#e8d9b9;color:#5a3a1e;font:inherit;font-weight:700;cursor:pointer;white-space:nowrap;flex:0 0 auto}",
+    "html body .toolbar>#btnBabQuiz{border-right-color:#4b4e54!important}",
+    "#bqOverlay{display:none;position:fixed;inset:0;z-index:100002;background:#f3e9d2;direction:rtl}#bqOverlay.on{display:block}",
+    "#bqPanel{position:absolute;inset:0;display:flex;flex-direction:column;padding:0;padding-top:max(8px,calc(env(safe-area-inset-top,0px) + 6px));padding-bottom:max(8px,env(safe-area-inset-bottom,0px));box-sizing:border-box}",
+    "#bqPanel .bqHead{display:flex;align-items:center;gap:8px;padding:8px 12px;flex:0 0 auto}",
+    "#bqPanel .bqHead h3{margin:0;flex:1;font-size:17px;color:#5a3a1e}",
+    "#bqClose{border:0;background:#5a3a1e;color:#f3e9d2;border-radius:12px;padding:10px 16px;font:inherit;font-weight:700;cursor:pointer}",
+    "#bqFrame{flex:1;width:100%;border:0;background:#f6f2e7;min-height:0}"
+  ].join("");
+  document.head.appendChild(st);
+  var btn = document.createElement("button");
+  btn.type = "button"; btn.id = "btnBabQuiz"; btn.setAttribute("aria-label", "اختبار الباب");
+  btn.innerHTML = '<span aria-hidden="true">❖</span><span>اختبار الباب</span>';
+  var tb = document.querySelector(".toolbar"), an = document.getElementById("btnGharib");
+  if (tb) { if (an && an.parentNode === tb) tb.insertBefore(btn, an.nextSibling); else tb.appendChild(btn); }
+  var ov = document.createElement("div"); ov.id = "bqOverlay";
+  ov.innerHTML = '<div id="bqPanel" role="dialog" aria-label="اختبار الباب"><div class="bqHead"><h3>اختبار الباب</h3><button type="button" id="bqClose">✕ إغلاق</button></div><iframe id="bqFrame" title="اختبار الباب" src="about:blank"></iframe></div>';
+  document.body.appendChild(ov);
+  var loaded = false;
+  btn.addEventListener("click", function () {
+    var fr = document.getElementById("bqFrame");
+    if (!loaded) { fr.src = "bab-quiz.html"; loaded = true; }
+    ov.classList.add("on");
+  });
+  document.getElementById("bqClose").addEventListener("click", function () { ov.classList.remove("on"); });
+})();
+</script>
 </body>
 </html>
